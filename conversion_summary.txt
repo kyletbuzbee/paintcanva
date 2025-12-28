@@ -1,0 +1,39 @@
+================================================================================
+FILE CONVERSION SUMMARY REPORT
+================================================================================
+Generated: 2025-12-28 01:38:17
+Source folder: .
+Output file: consolidated_output.txt
+Excluded directories: node_modules, codeReview, .git, .clinerules, .txt, .md, .py, .next
+
+STATISTICS:
+----------------------------------------
+Total files scanned: 36
+Files converted: 21
+Files skipped: 15
+Errors: 0
+Total characters: 68130
+Total lines: 2366
+
+SKIPPED FILES:
+----------------------------------------
+package-lock.json
+yarn.lock
+.DS_Store
+.gitignore
+bun.lock
+code-review.py
+consolidated_output.txt
+CONTEXT.md
+CONTRIBUTING.md
+conversion_summary.txt
+eslint.config.mjs
+IMPLEMENTATION_PLAN.md
+package-lock.json
+postcss.config.mjs
+README.md
+SETUP.md
+src\app\favicon.ico
+tsconfig.tsbuildinfo
+
+================================================================================

@@ -1,0 +1,2557 @@
+CONSOLIDATED PROJECT FILES
+Generated: 2025-12-28 01:38:17
+Source: .
+Output: consolidated_output.txt
+================================================================================
+
+PROJECT TREE:
+.
+├── .gitignore
+├── CONTEXT.md
+├── CONTRIBUTING.md
+├── IMPLEMENTATION_PLAN.md
+├── README.md
+├── SETUP.md
+├── bun.lock
+├── code-review.py
+├── consolidated_output.txt
+├── conversion_summary.txt
+├── eslint.config.mjs
+├── next-env.d.ts
+├── next.config.ts
+├── package-lock.json
+├── package.json
+├── postcss.config.mjs
+├── src
+│   ├── app
+│   │   ├── editor
+│   │   │   └── page.tsx
+│   │   ├── favicon.ico
+│   │   ├── globals.css
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   ├── components
+│   │   ├── Canvas
+│   │   │   ├── Canvas.tsx
+│   │   │   ├── Layers.tsx
+│   │   │   ├── Properties.tsx
+│   │   │   └── Toolbar.tsx
+│   │   └── UI
+│   │       ├── Button.tsx
+│   │       └── Card.tsx
+│   └── lib
+│       ├── ai
+│       │   └── detection.ts
+│       ├── collaboration
+│       │   └── yjs.ts
+│       ├── store
+│       │   ├── canvasStore.ts
+│       │   ├── collaborationStore.ts
+│       │   └── workspaceStore.ts
+│       └── utils.ts
+├── tsconfig.json
+├── tsconfig.tsbuildinfo
+└── workflows
+    └── deploy.yml
+
+================================================================================
+
+================================================================================
+FILE: next-env.d.ts
+SIZE: 268 bytes
+MODIFIED: 2025-12-27 22:49:25
+================================================================================
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
+/// <reference path="./.next/types/routes.d.ts" />
+
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
+
+
+--------------------------------------------------------------------------------
+FILE: next.config.ts
+SIZE: 140 bytes
+MODIFIED: 2025-12-27 22:37:08
+================================================================================
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+};
+
+export default nextConfig;
+
+
+--------------------------------------------------------------------------------
+FILE: package.json
+SIZE: 1394 bytes
+MODIFIED: 2025-12-27 23:07:13
+================================================================================
+{
+  "name": "canva-paint-hybrid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A hybrid editor combining Canva's drag-and-drop flexibility with Microsoft Paint's pixel-level precision",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.2",
+    "clsx": "^2.1.1",
+    "fabric": "^5.3.0",
+    "file-saver": "^2.0.5",
+    "jszip": "^3.10.1",
+    "konva": "^10.0.12",
+    "lucide-react": "^0.526.0",
+    "next": "15.5.9",
+    "pixi.js": "^8.5.0",
+    "react": "^19.2.1",
+    "react-colorful": "^5.6.1",
+    "react-dnd": "^16.0.1",
+    "react-dnd-html5-backend": "^16.0.1",
+    "react-dom": "^19.2.1",
+    "react-hot-toast": "^2.4.1",
+    "react-icons": "^5.4.0",
+    "react-konva": "^19.2.1",
+    "tailwind-merge": "^2.5.5",
+    "y-webrtc": "^10.3.0",
+    "yjs": "^13.6.15",
+    "zod": "^3.24.2",
+    "zustand": "^5.0.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.3",
+    "@tailwindcss/postcss": "^4.1.17",
+    "@types/file-saver": "^2.0.7",
+    "@types/node": "^24.10.2",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "^15.5.7",
+    "tailwindcss": "^4.1.17",
+    "typescript": "^5.9.3"
+  }
+}
+
+
+--------------------------------------------------------------------------------
+FILE: src\app\editor\page.tsx
+SIZE: 1940 bytes
+MODIFIED: 2025-12-28 00:24:57
+================================================================================
+'use client'
+
+import { useState, useEffect } from 'react'
+import Canvas from '@/components/Canvas/Canvas'
+import { Toolbar } from '@/components/Canvas/Toolbar'
+import Properties from '@/components/Canvas/Properties'
+import { Layers } from '@/components/Canvas/Layers'
+// Note: Providers removed as stores don't export them
+import { Toaster } from 'react-hot-toast'
+
+export default function EditorPage() {
+  const [isLoaded, setIsLoaded] = useState(false)
+
+  useEffect(() => {
+    setIsLoaded(true)
+  }, [])
+
+  if (!isLoaded) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading editor...</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+        {/* Left Sidebar - Tools */}
+        <div className="w-16 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+          <Toolbar />
+        </div>
+
+        {/* Main Canvas Area */}
+        <div className="flex-1 relative">
+          <Canvas />
+        </div>
+
+        {/* Right Sidebar - Properties & Layers */}
+        <div className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col">
+          <div className="flex-1 overflow-y-auto">
+            <Properties />
+          </div>
+          <div className="border-t border-gray-200 dark:border-gray-700">
+            <Layers />
+          </div>
+        </div>
+      </div>
+
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+          },
+        }}
+      />
+    </>
+  )
+}
+
+
+--------------------------------------------------------------------------------
+FILE: src\app\globals.css
+SIZE: 3929 bytes
+MODIFIED: 2025-12-27 23:47:13
+================================================================================
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 84% 4.9%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 84% 4.9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 84% 4.9%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 224.3 76.3% 94.1%;
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground;
+}
+
+/* Custom scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100 dark:bg-gray-800;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400 dark:bg-gray-500;
+}
+
+/* Canvas-specific styles */
+.canvas-container {
+  @apply relative w-full h-full;
+}
+
+.fabric-canvas-container {
+  @apply w-full h-full;
+}
+
+/* Tool-specific styles */
+.tool-brush {
+  @apply cursor-crosshair;
+}
+
+.tool-select {
+  @apply cursor-default;
+}
+
+.tool-eraser {
+  @apply cursor-cell;
+}
+
+/* Animation classes */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.slide-in-left {
+  animation: slideInLeft 0.3s ease-out;
+}
+
+/* Utility classes for canvas tools */
+.cursor-brush {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='8' fill='black' opacity='0.5'/><circle cx='12' cy='12' r='2' fill='white'/></svg>") 12 12, crosshair;
+}
+
+.cursor-eraser {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><rect x='6' y='6' width='12' height='12' fill='red' opacity='0.5'/><rect x='8' y='8' width='8' height='8' fill='white'/></svg>") 12 12, cell;
+}
+
+/* Responsive design improvements */
+@media (max-width: 768px) {
+  .sidebar-hidden {
+    transform: translateX(-100%);
+  }
+  
+  .sidebar-visible {
+    transform: translateX(0);
+  }
+}
+
+/* Focus styles for accessibility */
+.focus-ring:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .border {
+    border-width: 2px;
+  }
+  
+  .text-muted-foreground {
+    color: var(--foreground);
+    opacity: 0.7;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+--------------------------------------------------------------------------------
+FILE: src\app\layout.tsx
+SIZE: 585 bytes
+MODIFIED: 2025-12-27 22:37:08
+================================================================================
+import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
+import './globals.css'
+
+const inter = Inter({ subsets: ['latin'] })
+
+export const metadata: Metadata = {
+  title: 'Canva × Paint Hybrid Editor',
+  description: 'A hybrid editor combining Canva\'s drag-and-drop flexibility with Microsoft Paint\'s pixel-level precision',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en">
+      <body className={inter.className}>
+        {children}
+      </body>
+    </html>
+  )
+}
+
+--------------------------------------------------------------------------------
+FILE: src\app\page.tsx
+SIZE: 2440 bytes
+MODIFIED: 2025-12-28 00:10:51
+================================================================================
+'use client'
+
+import { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
+import { Toolbar } from '@/components/Canvas/Toolbar'
+import Properties from '@/components/Canvas/Properties'
+import { Layers } from '@/components/Canvas/Layers'
+import { Toaster } from 'react-hot-toast'
+
+// 1. Dynamic Import for the Canvas Engine
+// This is critical: Konva cannot run on the server (SSR), so we disable it.
+const Canvas = dynamic(() => import('@/components/Canvas/Canvas'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex-1 bg-gray-100 flex items-center justify-center text-gray-400">
+      Initializing Engine...
+    </div>
+  ),
+})
+
+export default function EditorPage() {
+  const [isLoaded, setIsLoaded] = useState(false)
+
+  useEffect(() => {
+    setIsLoaded(true)
+  }, [])
+
+  if (!isLoaded) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading editor...</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <main className="flex h-screen w-full bg-gray-50 dark:bg-gray-900 overflow-hidden">
+        {/* Left Sidebar - Tools */}
+        <aside className="z-10 w-16 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full shadow-sm">
+          <Toolbar />
+        </aside>
+
+        {/* Main Canvas Area */}
+        <section className="flex-1 relative flex flex-col h-full overflow-hidden">
+          <Canvas />
+        </section>
+
+        {/* Right Sidebar - Properties & Layers */}
+        <aside className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col h-full z-10 overflow-hidden">
+          <div className="flex-1 overflow-y-auto">
+            <Properties />
+          </div>
+          <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+            <Layers />
+          </div>
+        </aside>
+      </main>
+
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+          },
+        }}
+      />
+    </>
+  )
+}
+
+--------------------------------------------------------------------------------
+FILE: src\components\Canvas\Canvas.tsx
+SIZE: 2440 bytes
+MODIFIED: 2025-12-28 01:04:24
+================================================================================
+'use client'
+
+import { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
+import { Toolbar } from '@/components/Canvas/Toolbar'
+import Properties from '@/components/Canvas/Properties'
+import { Layers } from '@/components/Canvas/Layers'
+import { Toaster } from 'react-hot-toast'
+
+// 1. Dynamic Import for the Canvas Engine
+// This is critical: Konva cannot run on the server (SSR), so we disable it.
+const Canvas = dynamic(() => import('@/components/Canvas/Canvas'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex-1 bg-gray-100 flex items-center justify-center text-gray-400">
+      Initializing Engine...
+    </div>
+  ),
+})
+
+export default function EditorPage() {
+  const [isLoaded, setIsLoaded] = useState(false)
+
+  useEffect(() => {
+    setIsLoaded(true)
+  }, [])
+
+  if (!isLoaded) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading editor...</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <main className="flex h-screen w-full bg-gray-50 dark:bg-gray-900 overflow-hidden">
+        {/* Left Sidebar - Tools */}
+        <aside className="z-10 w-16 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full shadow-sm">
+          <Toolbar />
+        </aside>
+
+        {/* Main Canvas Area */}
+        <section className="flex-1 relative flex flex-col h-full overflow-hidden">
+          <Canvas />
+        </section>
+
+        {/* Right Sidebar - Properties & Layers */}
+        <aside className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col h-full z-10 overflow-hidden">
+          <div className="flex-1 overflow-y-auto">
+            <Properties />
+          </div>
+          <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+            <Layers />
+          </div>
+        </aside>
+      </main>
+
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+          },
+        }}
+      />
+    </>
+  )
+}
+
+--------------------------------------------------------------------------------
+FILE: src\components\Canvas\Layers.tsx
+SIZE: 9914 bytes
+MODIFIED: 2025-12-27 23:54:20
+================================================================================
+'use client'
+
+import { useState, useCallback, useMemo } from 'react'
+import { useCanvasStore } from '@/lib/store/canvasStore'
+import {
+  Layers as LayersIcon,
+  Eye,
+  EyeOff,
+  Lock,
+  Unlock,
+  Trash2,
+  Plus
+} from 'lucide-react'
+
+// Layer types should align with canvas store types
+type LayerType = 'rect' | 'circle' | 'line' | 'text'
+
+interface Layer {
+  id: string
+  name: string
+  visible: boolean
+  locked: boolean
+  opacity: number
+  type: LayerType
+  zIndex?: number
+}
+
+interface LayerActionsProps {
+  onAddLayer: () => void
+  onMergeDown: () => void
+  onDuplicate: () => void
+  onArrange: () => void
+  onFlatten: () => void
+}
+
+interface SelectionActionsProps {
+  selectedCount: number
+  onSendToLayer: () => void
+  onGroupSelection: () => void
+}
+
+
+
+// Layer list item component for better separation of concerns
+function LayerItem({ layer }: { layer: Layer }) {
+  const layerTypeColors = {
+    rect: 'bg-blue-500',
+    circle: 'bg-green-500',
+    line: 'bg-purple-500',
+    text: 'bg-yellow-500'
+  }
+
+  return (
+    <div className="flex items-center justify-between p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors">
+      <div className="flex items-center space-x-3 flex-1">
+        <div
+          className={`w-3 h-3 rounded-full ${layerTypeColors[layer.type] || 'bg-gray-400'}`}
+          title={layer.type}
+        />
+        <div className="flex-1 min-w-0">
+          <span className="text-sm font-medium text-gray-900 dark:text-white truncate block">
+            {layer.name}
+          </span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+            {layer.type} layer
+          </span>
+        </div>
+        {!layer.visible && (
+          <span className="text-xs text-gray-400 dark:text-gray-500 italic">
+            hidden
+          </span>
+        )}
+        {layer.locked && (
+          <span className="text-xs text-gray-400 dark:text-gray-500 italic">
+            locked
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Layer actions section component
+function LayerActionsSection({
+  onAddLayer,
+  onMergeDown,
+  onDuplicate,
+  onArrange,
+  onFlatten
+}: LayerActionsProps) {
+  return (
+    <div className="border-t border-gray-200 dark:border-gray-700 mt-4 pt-4">
+      <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+        Layer Actions
+      </h4>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          onClick={onMergeDown}
+          className="p-2 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={false} // Enable when multiple layers exist
+        >
+          Merge Down
+        </button>
+        <button
+          onClick={onDuplicate}
+          className="p-2 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        >
+          Duplicate
+        </button>
+        <button
+          onClick={onArrange}
+          className="p-2 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        >
+          Arrange
+        </button>
+        <button
+          onClick={onFlatten}
+          className="p-2 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        >
+          Flatten
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// Selection actions section component
+function SelectionActions({
+  selectedCount,
+  onSendToLayer,
+  onGroupSelection
+}: SelectionActionsProps) {
+  return (
+    <div className="border-t border-gray-200 dark:border-gray-700 mt-4 pt-4">
+      <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        Selection
+      </h4>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+        {selectedCount} object(s) selected
+      </p>
+      <div className="space-y-2">
+        <button
+          onClick={onSendToLayer}
+          className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        >
+          Send to Layer
+        </button>
+        <button
+          onClick={onGroupSelection}
+          className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        >
+          Group Selection
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export function Layers() {
+  const { selectedLayerId } = useCanvasStore()
+
+  // Layer management state
+  const [layers, setLayers] = useState<Layer[]>(() => [
+    {
+      id: '1',
+      name: 'Background',
+      visible: true,
+      locked: false,
+      opacity: 1,
+      type: 'rect',
+      zIndex: 0
+    },
+    {
+      id: '2',
+      name: 'Shapes',
+      visible: true,
+      locked: false,
+      opacity: 1,
+      type: 'rect',
+      zIndex: 1
+    },
+    {
+      id: '3',
+      name: 'Brush Strokes',
+      visible: true,
+      locked: false,
+      opacity: 1,
+      type: 'line',
+      zIndex: 2
+    }
+  ])
+
+  // Helper functions
+  const generateLayerId = useCallback(() => {
+    return `layer_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+  }, [])
+
+  const generateLayerName = useCallback((currentLayers: Layer[]) => {
+    const existingNames = new Set(currentLayers.map(layer => layer.name))
+    let counter = 1
+    let name = `Layer ${counter}`
+
+    while (existingNames.has(name)) {
+      counter++
+      name = `Layer ${counter}`
+    }
+
+    return name
+  }, [])
+
+  // Memoized layer operations for performance
+  const layerOperations = useMemo(() => ({
+    toggleVisibility: (layerId: string) => {
+      setLayers(prevLayers => prevLayers.map(layer =>
+        layer.id === layerId
+          ? { ...layer, visible: !layer.visible }
+          : layer
+      ))
+    },
+
+    toggleLock: (layerId: string) => {
+      setLayers(prevLayers => prevLayers.map(layer =>
+        layer.id === layerId
+          ? { ...layer, locked: !layer.locked }
+          : layer
+      ))
+    },
+
+    updateOpacity: (layerId: string, opacity: number) => {
+      // Validate opacity range
+      const clampedOpacity = Math.max(0, Math.min(1, opacity))
+      setLayers(prevLayers => prevLayers.map(layer =>
+        layer.id === layerId
+          ? { ...layer, opacity: clampedOpacity }
+          : layer
+      ))
+    },
+
+    deleteLayer: (layerId: string) => {
+      // Prevent deletion of last layer
+      setLayers(prevLayers => {
+        if (prevLayers.length <= 1) {
+          return prevLayers
+        }
+        return prevLayers.filter(layer => layer.id !== layerId)
+      })
+    },
+
+    addLayer: () => {
+      const newLayer: Layer = {
+        id: generateLayerId(),
+        name: generateLayerName(layers),
+        visible: true,
+        locked: false,
+        opacity: 1,
+        type: 'rect',
+        zIndex: layers.length
+      }
+      setLayers(prevLayers => [newLayer, ...prevLayers])
+    }
+  }), [layers, generateLayerId, generateLayerName])
+
+  // Action handlers
+  const handleAddLayer = useCallback(() => {
+    layerOperations.addLayer()
+  }, [layerOperations])
+
+  const handleMergeDown = useCallback(() => {
+    // Implementation for merging layers
+    console.log('Merge down layers')
+  }, [])
+
+  const handleDuplicate = useCallback(() => {
+    // Implementation for duplicating selected layer
+    console.log('Duplicate layer')
+  }, [])
+
+  const handleArrange = useCallback(() => {
+    // Implementation for arranging layers
+    console.log('Arrange layers')
+  }, [])
+
+  const handleFlatten = useCallback(() => {
+    // Implementation for flattening layers
+    console.log('Flatten layers')
+  }, [])
+
+  const handleSendToLayer = useCallback(() => {
+    // Implementation for sending selection to layer
+    console.log('Send to layer')
+  }, [])
+
+  const handleGroupSelection = useCallback(() => {
+    // Implementation for grouping selection
+    console.log('Group selection')
+  }, [])
+
+  return (
+    <div className="p-4 space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-2">
+          <LayersIcon className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+          <h3 className="text-sm font-medium text-gray-900 dark:text-white">
+            Layers
+          </h3>
+        </div>
+        <button
+          onClick={handleAddLayer}
+          className="inline-flex items-center space-x-2 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+          aria-label="Add new layer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Layer</span>
+        </button>
+      </div>
+
+      {/* Layer List */}
+      <div className="space-y-2 max-h-64 overflow-y-auto">
+        {layers.map((layer) => (
+          <LayerItem key={layer.id} layer={layer} />
+        ))}
+      </div>
+
+      {/* Layer Actions */}
+      <LayerActionsSection
+        onAddLayer={handleAddLayer}
+        onMergeDown={handleMergeDown}
+        onDuplicate={handleDuplicate}
+        onArrange={handleArrange}
+        onFlatten={handleFlatten}
+      />
+
+      {/* Selection Info */}
+      {selectedLayerId && (
+        <SelectionActions
+          selectedCount={1}
+          onSendToLayer={handleSendToLayer}
+          onGroupSelection={handleGroupSelection}
+        />
+      )}
+    </div>
+  )
+}
+
+
+--------------------------------------------------------------------------------
+FILE: src\components\Canvas\Properties.tsx
+SIZE: 12781 bytes
+MODIFIED: 2025-12-27 23:59:53
+================================================================================
+'use client'
+
+import { useState } from 'react'
+import { useCanvasStore } from '@/lib/store/canvasStore'
+import { useWorkspaceStore } from '@/lib/store/workspaceStore'
+import { HexColorPicker } from 'react-colorful'
+import {
+  Settings,
+  Trash2,
+  Copy
+} from 'lucide-react'
+
+export default function Properties() {
+  const {
+    currentTool,
+    brushSize,
+    brushColor,
+    selectedLayerId,
+    layers,
+    updateLayer,
+    deleteLayer,
+    clearSelection
+  } = useCanvasStore()
+
+  // Use generic fallback if store isn't fully set up yet
+  const workspaceStore = useWorkspaceStore()
+  const currentProfile = workspaceStore?.currentProfile || { name: 'Default' }
+
+  const [showColorPicker, setShowColorPicker] = useState(false)
+  const [activeColorProp, setActiveColorProp] = useState<'brush' | 'fill' | 'stroke' | null>(null)
+
+  // Find the selected layer
+  const selectedLayer = layers.find(layer => layer.id === selectedLayerId)
+
+  const handleColorChange = (color: string) => {
+    if (activeColorProp === 'brush') {
+      useCanvasStore.getState().setBrushColor(color)
+    } else if (activeColorProp === 'fill' && selectedLayer) {
+      updateLayer(selectedLayer.id, { fill: color })
+    } else if (activeColorProp === 'stroke' && selectedLayer) {
+      updateLayer(selectedLayer.id, { stroke: color })
+    }
+  }
+
+  const renderToolProperties = () => {
+    switch (currentTool) {
+      case 'brush':
+        return (
+          <div className="p-4 space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Brush Size
+              </label>
+              <input
+                type="range"
+                min="1"
+                max="50"
+                value={brushSize}
+                onChange={(e) => useCanvasStore.getState().setBrushSize(parseInt(e.target.value))}
+                className="w-full"
+              />
+              <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                {brushSize}px
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Brush Color
+              </label>
+              <div className="flex flex-col space-y-2">
+                <div className="flex items-center space-x-2">
+                  <div
+                    className="w-8 h-8 rounded border-2 border-gray-300 dark:border-gray-600 cursor-pointer shadow-sm"
+                    style={{ backgroundColor: brushColor }}
+                    onClick={() => {
+                      setShowColorPicker(!showColorPicker)
+                      setActiveColorProp('brush')
+                    }}
+                  />
+                  <span className="text-sm text-gray-600 dark:text-gray-400 uppercase">{brushColor}</span>
+                </div>
+                {showColorPicker && activeColorProp === 'brush' && (
+                  <div className="mt-2 relative z-10">
+                    <HexColorPicker
+                      color={brushColor}
+                      onChange={handleColorChange}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+
+      case 'select':
+        if (selectedLayer) {
+          return (
+            <div className="p-4 space-y-4">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Selected: <span className="capitalize">{selectedLayer.type}</span>
+                </h3>
+                <button
+                  onClick={() => clearSelection()}
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800"
+                >
+                  Clear
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {/* Fill Color */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Fill Color
+                  </label>
+                  <div className="flex flex-col space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <div
+                        className="w-8 h-8 rounded border-2 border-gray-300 dark:border-gray-600 cursor-pointer shadow-sm"
+                        style={{ backgroundColor: selectedLayer.fill }}
+                        onClick={() => {
+                          setShowColorPicker(activeColorProp !== 'fill' || !showColorPicker)
+                          setActiveColorProp('fill')
+                        }}
+                      />
+                      <span className="text-sm text-gray-600 dark:text-gray-400 uppercase">{selectedLayer.fill}</span>
+                    </div>
+                    {showColorPicker && activeColorProp === 'fill' && (
+                      <div className="mt-2 relative z-10">
+                        <HexColorPicker
+                          color={selectedLayer.fill}
+                          onChange={handleColorChange}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Stroke Color */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Stroke Color
+                  </label>
+                  <div className="flex flex-col space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <div
+                        className="w-8 h-8 rounded border-2 border-gray-300 dark:border-gray-600 cursor-pointer shadow-sm"
+                        style={{ backgroundColor: selectedLayer.stroke }}
+                        onClick={() => {
+                          setShowColorPicker(activeColorProp !== 'stroke' || !showColorPicker)
+                          setActiveColorProp('stroke')
+                        }}
+                      />
+                      <span className="text-sm text-gray-600 dark:text-gray-400 uppercase">{selectedLayer.stroke}</span>
+                    </div>
+                    {showColorPicker && activeColorProp === 'stroke' && (
+                      <div className="mt-2 relative z-10">
+                        <HexColorPicker
+                          color={selectedLayer.stroke}
+                          onChange={handleColorChange}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <button
+                    onClick={() => {
+                      // Copy functionality placeholder
+                      console.log('Copy layer:', selectedLayer)
+                    }}
+                    className="p-2 text-xs border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center justify-center space-x-2 transition-colors"
+                  >
+                    <Copy className="w-3 h-3" />
+                    <span>Copy</span>
+                  </button>
+                  <button
+                    onClick={() => deleteLayer(selectedLayer.id)}
+                    className="p-2 text-xs border border-red-200 text-red-600 bg-red-50 rounded hover:bg-red-100 flex items-center justify-center space-x-2 transition-colors"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Delete</span>
+                  </button>
+                </div>
+
+                {/* Specific Layer Props */}
+                {selectedLayer.type === 'rect' && (
+                  <div className="grid grid-cols-2 gap-4 border-t border-gray-100 pt-4">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                        Width
+                      </label>
+                      <input
+                        type="number"
+                        value={selectedLayer.width}
+                        onChange={(e) => updateLayer(selectedLayer.id, { width: parseInt(e.target.value) })}
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                        Height
+                      </label>
+                      <input
+                        type="number"
+                        value={selectedLayer.height}
+                        onChange={(e) => updateLayer(selectedLayer.id, { height: parseInt(e.target.value) })}
+                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {selectedLayer.type === 'circle' && (
+                  <div className="border-t border-gray-100 pt-4">
+                    <label className="block text-xs font-medium text-gray-500 mb-1">
+                      Radius
+                    </label>
+                    <input
+                      type="number"
+                      value={selectedLayer.radius}
+                      onChange={(e) => updateLayer(selectedLayer.id, { radius: parseInt(e.target.value) })}
+                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )
+        }
+        return (
+          <div className="p-4 text-center text-gray-500 dark:text-gray-400 text-sm mt-10">
+            <p>Select an object to edit properties</p>
+          </div>
+        )
+
+      default:
+        return (
+          <div className="p-4 text-center text-gray-500 dark:text-gray-400 text-sm mt-10">
+            No properties for {currentTool}
+          </div>
+        )
+    }
+  }
+
+  return (
+    <div className="border-b border-gray-200 dark:border-gray-700 h-full flex flex-col bg-white">
+      <div className="p-4 border-b border-gray-100">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            Properties
+          </h2>
+          <div className="flex items-center space-x-2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+            <Settings className="w-3 h-3" />
+            <span>{currentProfile?.name || 'Default'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto">
+        {renderToolProperties()}
+      </div>
+
+      {/* Quick Actions Footer */}
+      <div className="border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50">
+        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+          Quick Actions
+        </h3>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => useCanvasStore.getState().undo()}
+            className="px-3 py-2 text-sm bg-white border border-gray-300 rounded hover:bg-gray-50 text-gray-700 shadow-sm transition-all"
+          >
+            Undo
+          </button>
+          <button
+            onClick={() => useCanvasStore.getState().redo()}
+            className="px-3 py-2 text-sm bg-white border border-gray-300 rounded hover:bg-gray-50 text-gray-700 shadow-sm transition-all"
+          >
+            Redo
+          </button>
+          <button
+            onClick={() => {
+              useCanvasStore.getState().setLayers([])
+              clearSelection()
+            }}
+            className="px-3 py-2 text-sm bg-white border border-gray-300 rounded hover:bg-gray-50 text-gray-700 shadow-sm transition-all"
+          >
+            Clear All
+          </button>
+          <button
+            onClick={() => console.log('Export canvas')}
+            className="px-3 py-2 text-sm bg-blue-600 text-white border border-blue-600 rounded hover:bg-blue-700 shadow-sm transition-all"
+          >
+            Export
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+--------------------------------------------------------------------------------
+FILE: src\components\Canvas\Toolbar.tsx
+SIZE: 2440 bytes
+MODIFIED: 2025-12-27 23:59:16
+================================================================================
+'use client'
+
+import { useCanvasStore } from '@/lib/store/canvasStore'
+import {
+  MousePointer,
+  Square,
+  Circle,
+  Type,
+  Image,
+  Brush,
+  Eraser,
+  Droplet,
+  Layers,
+  Save,
+  Share,
+  Settings
+} from 'lucide-react'
+
+const tools = [
+  { id: 'select', icon: MousePointer, label: 'Select' },
+  { id: 'rectangle', icon: Square, label: 'Rectangle' },
+  { id: 'circle', icon: Circle, label: 'Circle' },
+  { id: 'text', icon: Type, label: 'Text' },
+  { id: 'image', icon: Image, label: 'Image' },
+  { id: 'brush', icon: Brush, label: 'Brush' },
+  { id: 'eraser', icon: Eraser, label: 'Eraser' },
+  { id: 'eyedropper', icon: Droplet, label: 'Eyedropper' },
+]
+
+export function Toolbar() {
+  const { currentTool, setCurrentTool } = useCanvasStore()
+
+  return (
+    <div className="flex flex-col items-center py-4 space-y-4 bg-white border-r border-gray-200 h-full w-16 shadow-sm z-10">
+      <div className="flex flex-col space-y-2">
+        {tools.map((tool) => (
+          <button
+            key={tool.id}
+            onClick={() => setCurrentTool(tool.id)}
+            className={`p-2 rounded-lg transition-colors ${currentTool === tool.id
+              ? 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300'
+              : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
+              }`}
+            title={tool.label}
+          >
+            <tool.icon className="w-5 h-5" />
+          </button>
+        ))}
+      </div>
+
+      <div className="border-t border-gray-200 dark:border-gray-700 pt-4 flex flex-col space-y-2 mt-auto pb-4">
+        <button className="p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 rounded-lg" title="Layers">
+          <Layers className="w-5 h-5" />
+        </button>
+        <button className="p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 rounded-lg" title="Save">
+          <Save className="w-5 h-5" />
+        </button>
+        <button className="p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 rounded-lg" title="Share">
+          <Share className="w-5 h-5" />
+        </button>
+        <button className="p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 rounded-lg" title="Settings">
+          <Settings className="w-5 h-5" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+--------------------------------------------------------------------------------
+FILE: src\components\UI\Button.tsx
+SIZE: 1877 bytes
+MODIFIED: 2025-12-27 23:20:46
+================================================================================
+'use client'
+
+import { forwardRef } from 'react'
+import { cn } from '@/lib/utils'
+
+// Button variants without class-variance-authority
+const getButtonClasses = (variant: string = 'default', size: string = 'default', className?: string) => {
+  const baseClasses = 'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background'
+
+  const variantClasses = {
+    default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+    destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+    outline: 'border border-input hover:bg-accent hover:text-accent-foreground',
+    secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+    ghost: 'hover:bg-accent hover:text-accent-foreground',
+    link: 'underline-offset-4 hover:underline text-primary',
+  }
+
+  const sizeClasses = {
+    default: 'h-10 py-2 px-4',
+    sm: 'h-9 px-3 rounded-md',
+    lg: 'h-11 px-8 rounded-md',
+    icon: 'h-10 w-10',
+  }
+
+  return cn(
+    baseClasses,
+    variantClasses[variant as keyof typeof variantClasses],
+    sizeClasses[size as keyof typeof sizeClasses],
+    className
+  )
+}
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'
+  size?: 'default' | 'sm' | 'lg' | 'icon'
+}
+
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, ...props }, ref) => {
+    return (
+      <button
+        className={getButtonClasses(variant, size, className)}
+        ref={ref}
+        {...props}
+      />
+    )
+  }
+)
+Button.displayName = 'Button'
+
+export { Button }
+
+--------------------------------------------------------------------------------
+FILE: src\components\UI\Card.tsx
+SIZE: 2801 bytes
+MODIFIED: 2025-12-27 23:21:34
+================================================================================
+'use client'
+
+import * as React from 'react'
+import { cn } from '@/lib/utils'
+
+// Card variants without class-variance-authority
+const getCardClasses = (variant: string = 'default', padding: string = 'default', className?: string) => {
+  const baseClasses = 'rounded-lg border bg-card text-card-foreground shadow-sm'
+
+  const variantClasses = {
+    default: '',
+    outline: 'border-2 border-dashed',
+    elevated: 'shadow-lg hover:shadow-xl transition-shadow duration-300',
+  }
+
+  const paddingClasses = {
+    default: 'p-6',
+    sm: 'p-4',
+    lg: 'p-8',
+    none: 'p-0',
+  }
+
+  return cn(
+    baseClasses,
+    variantClasses[variant as keyof typeof variantClasses],
+    paddingClasses[padding as keyof typeof paddingClasses],
+    className
+  )
+}
+
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: 'default' | 'outline' | 'elevated'
+  padding?: 'default' | 'sm' | 'lg' | 'none'
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, variant, padding, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={getCardClasses(variant, padding, className)}
+      {...props}
+    />
+  )
+)
+Card.displayName = 'Card'
+
+const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn('flex flex-col space-y-1.5 p-6', className)}
+      {...props}
+    />
+  )
+)
+CardHeader.displayName = 'CardHeader'
+
+const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
+  ({ className, ...props }, ref) => (
+    <h3
+      ref={ref}
+      className={cn('text-2xl font-semibold leading-none tracking-tight', className)}
+      {...props}
+    />
+  )
+)
+CardTitle.displayName = 'CardTitle'
+
+const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
+  ({ className, ...props }, ref) => (
+    <p
+      ref={ref}
+      className={cn('text-sm text-muted-foreground', className)}
+      {...props}
+    />
+  )
+)
+CardDescription.displayName = 'CardDescription'
+
+const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div ref={ref} className={cn('p-6 pt-0', className)} {...props} />
+  )
+)
+CardContent.displayName = 'CardContent'
+
+const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn('flex items-center p-6 pt-0', className)}
+      {...props}
+    />
+  )
+)
+CardFooter.displayName = 'CardFooter'
+
+export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
+
+--------------------------------------------------------------------------------
+FILE: src\lib\ai\detection.ts
+SIZE: 6454 bytes
+MODIFIED: 2025-12-27 23:24:29
+================================================================================
+// @ts-expect-error - onnxruntime-web types not available
+import * as ort from 'onnxruntime-web'
+
+interface ObjectDetectionResult {
+  id: string
+  boundingBox: { x: number; y: number; width: number; height: number }
+  confidence: number
+  label: string
+  mask?: ImageData
+}
+
+interface DetectionModel {
+  session: ort.InferenceSession
+  inputName: string
+  outputNames: string[]
+}
+
+class AILayerDetector {
+  private model: DetectionModel | null = null
+  private isInitialized = false
+
+  async initialize(): Promise<void> {
+    if (this.isInitialized) return
+
+    try {
+      // Load U2Net model for object detection and segmentation
+      const modelUrl = '/models/u2net.onnx'
+      const session = await ort.InferenceSession.create(modelUrl)
+
+      this.model = {
+        session,
+        inputName: session.inputNames[0],
+        outputNames: session.outputNames
+      }
+
+      this.isInitialized = true
+    } catch (error) {
+      console.error('Failed to initialize AI detection model:', error)
+      throw new Error('AI model initialization failed')
+    }
+  }
+
+  async detectObjects(canvas: HTMLCanvasElement): Promise<ObjectDetectionResult[]> {
+    if (!this.model || !this.isInitialized) {
+      await this.initialize()
+    }
+
+    const inputTensor = this.preprocessImage(canvas)
+    const outputs = await this.model!.session.run({ [this.model!.inputName]: inputTensor })
+
+    return this.postprocessOutputs(outputs, canvas.width, canvas.height)
+  }
+
+  private preprocessImage(canvas: HTMLCanvasElement): ort.Tensor {
+    // Resize and normalize image for model input
+    const targetSize = 320
+    const ctx = document.createElement('canvas').getContext('2d')!
+    ctx.canvas.width = targetSize
+    ctx.canvas.height = targetSize
+
+    // Draw canvas to target size
+    ctx.drawImage(canvas, 0, 0, targetSize, targetSize)
+
+    // Get image data
+    const imageData = ctx.getImageData(0, 0, targetSize, targetSize)
+    const data = imageData.data
+
+    // Convert to float32 array and normalize
+    const floatData = new Float32Array(targetSize * targetSize * 3)
+    let idx = 0
+    for (let i = 0; i < data.length; i += 4) {
+      // Convert RGB and normalize to [0, 1]
+      floatData[idx++] = data[i] / 255.0     // R
+      floatData[idx++] = data[i + 1] / 255.0 // G
+      floatData[idx++] = data[i + 2] / 255.0 // B
+    }
+
+    // Create tensor with shape [1, 3, 320, 320]
+    return new ort.Tensor('float32', floatData, [1, 3, targetSize, targetSize])
+  }
+
+  private postprocessOutputs(outputs: Record<string, ort.Tensor>, originalWidth: number, originalHeight: number): ObjectDetectionResult[] {
+    // U2Net outputs a mask, we need to process it to find objects
+    const maskOutput = outputs[this.model!.outputNames[0]]
+    const maskData = maskOutput.data as Float32Array
+
+    // Find connected components in the mask
+    const objects = this.findObjectsInMask(maskData, originalWidth, originalHeight)
+
+    return objects.map((obj, index) => ({
+      id: `object_${index}`,
+      boundingBox: obj.bbox,
+      confidence: obj.confidence,
+      label: 'detected_object',
+      mask: obj.mask
+    }))
+  }
+
+  private findObjectsInMask(maskData: Float32Array, width: number, height: number): Array<{
+    bbox: { x: number; y: number; width: number; height: number }
+    confidence: number
+    mask: ImageData
+  }> {
+    // Simple connected component analysis
+    const threshold = 0.5
+    const visited = new Uint8Array(maskData.length)
+    const objects: Array<{
+      bbox: { x: number; y: number; width: number; height: number }
+      confidence: number
+      mask: ImageData
+    }> = []
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const idx = y * width + x
+        const pixelValue = maskData[idx]
+
+        if (pixelValue > threshold && !visited[idx]) {
+          const component = this.findConnectedComponent(maskData, visited, x, y, width, height, threshold)
+          if (component.pixels.length > 100) { // Filter out small noise
+            objects.push({
+              bbox: component.bbox,
+              confidence: component.avgValue,
+              mask: this.createMaskFromComponent(component, width, height)
+            })
+          }
+        }
+      }
+    }
+
+    return objects
+  }
+
+  private findConnectedComponent(
+    maskData: Float32Array,
+    visited: Uint8Array,
+    startX: number,
+    startY: number,
+    width: number,
+    height: number,
+    threshold: number
+  ): {
+    pixels: Array<{ x: number, y: number, value: number }>
+    bbox: { x: number; y: number; width: number; height: number }
+    avgValue: number
+  } {
+    const pixels: Array<{ x: number, y: number, value: number }> = []
+    const queue: Array<{ x: number, y: number }> = [{ x: startX, y: startY }]
+    let minX = startX, maxX = startX, minY = startY, maxY = startY
+    let totalValue = 0
+
+    while (queue.length > 0) {
+      const { x, y } = queue.shift()!
+      const idx = y * width + x
+
+      if (x < 0 || x >= width || y < 0 || y >= height || visited[idx] || maskData[idx] <= threshold) {
+        continue
+      }
+
+      visited[idx] = 1
+      const value = maskData[idx]
+      pixels.push({ x, y, value })
+      totalValue += value
+
+      minX = Math.min(minX, x)
+      maxX = Math.max(maxX, x)
+      minY = Math.min(minY, y)
+      maxY = Math.max(maxY, y)
+
+      // Add neighbors
+      queue.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 })
+    }
+
+    return {
+      pixels,
+      bbox: {
+        x: minX,
+        y: minY,
+        width: maxX - minX + 1,
+        height: maxY - minY + 1
+      },
+      avgValue: totalValue / pixels.length
+    }
+  }
+
+  private createMaskFromComponent(component: {
+    pixels: Array<{ x: number, y: number, value: number }>
+  }, width: number, height: number): ImageData {
+    const mask = new ImageData(width, height)
+    const data = mask.data
+
+    component.pixels.forEach(({ x, y }: { x: number, y: number }) => {
+      const idx = (y * width + x) * 4
+      data[idx] = 255     // R
+      data[idx + 1] = 255 // G
+      data[idx + 2] = 255 // B
+      data[idx + 3] = 255 // A
+    })
+
+    return mask
+  }
+}
+
+// Singleton instance
+export const aiDetector = new AILayerDetector()
+
+// Export for direct use
+export default AILayerDetector
+
+--------------------------------------------------------------------------------
+FILE: src\lib\collaboration\yjs.ts
+SIZE: 3164 bytes
+MODIFIED: 2025-12-27 23:56:24
+================================================================================
+import * as Y from 'yjs'
+import { WebrtcProvider } from 'y-webrtc'
+// @ts-expect-error - fabric types not available
+import { fabric } from 'fabric'
+
+interface Collaborator {
+  id: string
+  name: string
+  color: string
+  cursor: { x: number; y: number }
+}
+
+interface UserState {
+  user?: {
+    id?: string
+    name: string
+    color: string
+  }
+  cursor?: { x: number; y: number }
+}
+
+interface FabricMouseEvent {
+  pointer?: { x: number; y: number }
+}
+
+interface CollaborationState {
+  ydoc: Y.Doc
+  provider: WebrtcProvider
+  awareness: WebrtcProvider['awareness']
+  collaborators: Collaborator[]
+}
+
+let collaborationState: CollaborationState | null = null
+
+export function initCollaboration(canvas: fabric.Canvas, roomId: string = 'default-room') {
+  if (collaborationState) {
+    return collaborationState
+  }
+
+  const ydoc = new Y.Doc()
+  const provider = new WebrtcProvider(roomId, ydoc)
+  const awareness = provider.awareness
+
+  // Set local user info
+  awareness.setLocalStateField('user', {
+    name: `User ${Math.floor(Math.random() * 1000)}`,
+    color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`
+  })
+
+  // Handle awareness changes
+  awareness.on('change', () => {
+    const states = awareness.getStates()
+
+    // Update collaborators list
+    const collaborators: Collaborator[] = Array.from(states.values())
+      .filter((state: UserState) => state.user && state.cursor)
+      .map((state: UserState) => ({
+        id: state.user!.id || state.user!.name,
+        name: state.user!.name,
+        color: state.user!.color,
+        cursor: state.cursor!
+      }))
+
+    // Update canvas cursors
+    updateCollaboratorCursors(canvas, collaborators)
+  })
+
+  // Handle canvas changes
+  canvas.on('mouse:move', (e: FabricMouseEvent) => {
+    if (e.pointer) {
+      awareness.setLocalStateField('cursor', {
+        x: e.pointer.x,
+        y: e.pointer.y
+      })
+    }
+  })
+
+  collaborationState = {
+    ydoc,
+    provider,
+    awareness,
+    collaborators: []
+  }
+
+  return collaborationState
+}
+
+function updateCollaboratorCursors(canvas: fabric.Canvas, collaborators: Collaborator[]) {
+  // Remove old cursor indicators
+  canvas.getObjects().forEach((obj: Record<string, unknown>) => {
+    if ((obj as { name?: string }).name === 'collaborator-cursor') {
+      canvas.remove(obj as fabric.Object)
+    }
+  })
+
+  // Add new cursor indicators
+  collaborators.forEach(collaborator => {
+    if (collaborator.cursor) {
+      const cursor = new fabric.Circle({
+        radius: 4,
+        fill: collaborator.color,
+        left: collaborator.cursor.x,
+        top: collaborator.cursor.y,
+        selectable: false,
+        evented: false,
+        name: 'collaborator-cursor'
+      })
+
+      canvas.add(cursor)
+    }
+  })
+
+  canvas.renderAll()
+}
+
+export function destroyCollaboration() {
+  if (collaborationState) {
+    collaborationState.provider.destroy()
+    collaborationState.ydoc.destroy()
+    collaborationState = null
+  }
+}
+
+export function getCollaborationState(): CollaborationState | null {
+  return collaborationState
+}
+
+
+--------------------------------------------------------------------------------
+FILE: src\lib\store\canvasStore.ts
+SIZE: 7067 bytes
+MODIFIED: 2025-12-27 23:57:50
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+
+// Layer types for Konva shapes
+type LayerType = 'rect' | 'circle' | 'line' | 'text'
+
+interface BaseLayer {
+  id: string
+  type: LayerType
+  x: number
+  y: number
+  fill: string
+  stroke: string
+  strokeWidth: number
+  rotation: number
+  opacity: number
+}
+
+interface RectLayer extends BaseLayer {
+  type: 'rect'
+  width: number
+  height: number
+}
+
+interface CircleLayer extends BaseLayer {
+  type: 'circle'
+  radius: number
+}
+
+interface LineLayer extends BaseLayer {
+  type: 'line'
+  points: number[]
+}
+
+interface TextLayer extends BaseLayer {
+  type: 'text'
+  text: string
+  fontSize: number
+  fontFamily: string
+}
+
+export type Layer = RectLayer | CircleLayer | LineLayer | TextLayer
+
+interface CanvasState {
+  // Canvas properties
+  width: number
+  height: number
+  backgroundColor: string
+
+  // Tools
+  currentTool: string
+  brushSize: number
+  brushColor: string
+  fillColor: string
+
+  // Layers
+  layers: Layer[]
+  selectedLayerId: string | null
+
+  // Drawing state
+  isDrawing: boolean
+  drawingStartPoint: { x: number; y: number } | null
+
+  // History
+  history: HistoryEntry[]
+  historyIndex: number
+
+  // Actions
+  setCanvasSize: (size: { width: number; height: number }) => void
+  setCurrentTool: (tool: string) => void
+  setBrushSize: (size: number) => void
+  setBrushColor: (color: string) => void
+  setFillColor: (color: string) => void
+  setLayers: (layers: Layer[]) => void
+  addLayer: (layer: Layer) => void
+  updateLayer: (id: string, updates: Partial<Layer>) => void
+  deleteLayer: (id: string) => void
+  setSelectedLayerId: (id: string | null) => void
+  clearSelection: () => void
+  addHistory: (action: string, layer?: Layer) => void
+  undo: () => void
+  redo: () => void
+  startDrawing: (x: number, y: number) => void
+  updateDrawing: (x: number, y: number) => void
+  finishDrawing: () => void
+}
+
+interface HistoryEntry {
+  action: string
+  layer?: Layer
+  timestamp: Date
+}
+
+export const useCanvasStore = create<CanvasState>()(
+  subscribeWithSelector((set, get) => ({
+    // Initial state
+    width: 800,
+    height: 600,
+    backgroundColor: '#ffffff',
+    currentTool: 'select',
+    brushSize: 5,
+    brushColor: '#000000',
+    fillColor: 'transparent',
+    layers: [],
+    selectedLayerId: null,
+    isDrawing: false,
+    drawingStartPoint: null,
+    history: [],
+    historyIndex: -1,
+
+    // Actions
+    setCanvasSize: (size) => set((state) => ({ ...state, ...size })),
+
+    setCurrentTool: (tool) => set((state) => ({ ...state, currentTool: tool })),
+
+    setBrushSize: (size) => set((state) => ({ ...state, brushSize: size })),
+
+    setBrushColor: (color) => set((state) => ({ ...state, brushColor: color })),
+
+    setFillColor: (color) => set((state) => ({ ...state, fillColor: color })),
+
+    setLayers: (layers) => set((state) => ({ ...state, layers })),
+
+    addLayer: (layer) => {
+      const state = get()
+      const newLayers = [...state.layers, layer]
+      set((state) => ({ ...state, layers: newLayers }))
+      state.addHistory('add', layer)
+    },
+
+    updateLayer: (id, updates) => {
+      const state = get()
+      const newLayers = state.layers.map(layer =>
+        layer.id === id ? { ...layer, ...updates } : layer
+      ) as Layer[]
+      set((state) => ({ ...state, layers: newLayers }))
+      state.addHistory('modify', state.layers.find(l => l.id === id))
+    },
+
+    deleteLayer: (id) => {
+      const state = get()
+      const layerToDelete = state.layers.find(l => l.id === id)
+      const newLayers = state.layers.filter(layer => layer.id !== id)
+      set((state) => ({ ...state, layers: newLayers }))
+      if (layerToDelete) {
+        state.addHistory('remove', layerToDelete)
+      }
+    },
+
+    setSelectedLayerId: (id) => set((state) => ({ ...state, selectedLayerId: id })),
+
+    clearSelection: () => set((state) => ({ ...state, selectedLayerId: null })),
+
+    addHistory: (action, layer) => {
+      const state = get()
+      const newEntry: HistoryEntry = {
+        action,
+        layer,
+        timestamp: new Date()
+      }
+
+      // Remove future history if we're not at the end
+      const newHistory = state.history.slice(0, state.historyIndex + 1)
+      newHistory.push(newEntry)
+
+      set((state) => ({
+        ...state,
+        history: newHistory,
+        historyIndex: newHistory.length - 1
+      }))
+    },
+
+    undo: () => {
+      const state = get()
+      if (state.historyIndex >= 0) {
+        const entry = state.history[state.historyIndex]
+
+        // Implement undo logic based on action type
+        switch (entry.action) {
+          case 'add':
+            if (entry.layer) {
+              state.deleteLayer(entry.layer.id)
+            }
+            break
+          case 'modify':
+            // Restore previous state (would need to store previous state)
+            break
+          case 'remove':
+            if (entry.layer) {
+              state.addLayer(entry.layer)
+            }
+            break
+        }
+
+        set((state) => ({
+          ...state,
+          historyIndex: state.historyIndex - 1
+        }))
+      }
+    },
+
+    redo: () => {
+      const state = get()
+      if (state.historyIndex < state.history.length - 1) {
+        const entry = state.history[state.historyIndex + 1]
+
+        // Implement redo logic based on action type
+        switch (entry.action) {
+          case 'add':
+            if (entry.layer) {
+              state.addLayer(entry.layer)
+            }
+            break
+          case 'modify':
+            // Restore modified state
+            break
+          case 'remove':
+            if (entry.layer) {
+              state.deleteLayer(entry.layer.id)
+            }
+            break
+        }
+
+        set((state) => ({
+          ...state,
+          historyIndex: state.historyIndex + 1
+        }))
+      }
+    },
+
+    startDrawing: (x, y) => set((state) => ({
+      ...state,
+      isDrawing: true,
+      drawingStartPoint: { x, y }
+    })),
+
+    updateDrawing: (x, y) => {
+      const state = get()
+      if (!state.isDrawing || !state.drawingStartPoint) return
+
+      const { drawingStartPoint } = state
+      const width = x - drawingStartPoint.x
+      const height = y - drawingStartPoint.y
+
+      // Update the last layer if it's being drawn
+      if (state.layers.length > 0) {
+        const lastLayer = state.layers[state.layers.length - 1]
+        if (lastLayer.type === 'rect') {
+          state.updateLayer(lastLayer.id, {
+            width: Math.abs(width),
+            height: Math.abs(height),
+            x: width > 0 ? drawingStartPoint.x : x,
+            y: height > 0 ? drawingStartPoint.y : y
+          })
+        }
+      }
+    },
+
+    finishDrawing: () => set((state) => ({
+      ...state,
+      isDrawing: false,
+      drawingStartPoint: null
+    }))
+  }))
+)
+
+--------------------------------------------------------------------------------
+FILE: src\lib\store\collaborationStore.ts
+SIZE: 2604 bytes
+MODIFIED: 2025-12-27 22:37:08
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+
+interface Collaborator {
+  id: string
+  name: string
+  color: string
+  cursor: { x: number; y: number }
+}
+
+interface CollaborationState {
+  isCollaborating: boolean
+  roomId: string | null
+  collaborators: Collaborator[]
+  currentUser: Collaborator | null
+  
+  // Actions
+  startCollaboration: (roomId: string) => void
+  stopCollaboration: () => void
+  setCollaborators: (collaborators: Collaborator[]) => void
+  updateCurrentUser: (updates: Partial<Collaborator>) => void
+  addCollaborator: (collaborator: Collaborator) => void
+  removeCollaborator: (collaboratorId: string) => void
+  updateCollaboratorCursor: (collaboratorId: string, cursor: { x: number; y: number }) => void
+}
+
+export const useCollaborationStore = create<CollaborationState>()(
+  subscribeWithSelector((set, get) => ({
+    isCollaborating: false,
+    roomId: null,
+    collaborators: [],
+    currentUser: null,
+    
+    startCollaboration: (roomId) => {
+      set((state) => ({
+        ...state,
+        isCollaborating: true,
+        roomId,
+        currentUser: {
+          id: `user_${Math.random().toString(36).substr(2, 9)}`,
+          name: `User ${Math.floor(Math.random() * 1000)}`,
+          color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`,
+          cursor: { x: 0, y: 0 }
+        }
+      }))
+    },
+    
+    stopCollaboration: () => {
+      set((state) => ({
+        ...state,
+        isCollaborating: false,
+        roomId: null,
+        collaborators: [],
+        currentUser: null
+      }))
+    },
+    
+    setCollaborators: (collaborators) => {
+      set((state) => ({
+        ...state,
+        collaborators
+      }))
+    },
+    
+    updateCurrentUser: (updates) => {
+      set((state) => ({
+        ...state,
+        currentUser: state.currentUser ? { ...state.currentUser, ...updates } : null
+      }))
+    },
+    
+    addCollaborator: (collaborator) => {
+      set((state) => ({
+        ...state,
+        collaborators: [...state.collaborators, collaborator]
+      }))
+    },
+    
+    removeCollaborator: (collaboratorId) => {
+      set((state) => ({
+        ...state,
+        collaborators: state.collaborators.filter(c => c.id !== collaboratorId)
+      }))
+    },
+    
+    updateCollaboratorCursor: (collaboratorId, cursor) => {
+      set((state) => ({
+        ...state,
+        collaborators: state.collaborators.map(c => 
+          c.id === collaboratorId ? { ...c, cursor } : c
+        )
+      }))
+    }
+  }))
+)
+
+--------------------------------------------------------------------------------
+FILE: src\lib\store\workspaceStore.ts
+SIZE: 3405 bytes
+MODIFIED: 2025-12-27 22:37:08
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+
+interface WorkspaceProfile {
+  id: string
+  name: string
+  tools: string[]
+  settings: {
+    gridEnabled: boolean
+    snapToGrid: boolean
+    showGuides: boolean
+    pixelGrid: boolean
+    pressureSensitivity: boolean
+    colorBlending: boolean
+  }
+}
+
+interface WorkspaceState {
+  currentProfile: WorkspaceProfile
+  profiles: WorkspaceProfile[]
+  
+  switchProfile: (profileId: string) => void
+  customizeProfile: (settings: Partial<WorkspaceProfile['settings']>) => void
+  addProfile: (profile: Omit<WorkspaceProfile, 'id'>) => void
+  removeProfile: (profileId: string) => void
+}
+
+const designerMode: WorkspaceProfile = {
+  id: 'designer',
+  name: 'Designer Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image', 'brush', 'eraser', 'eyedropper'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+const artistMode: WorkspaceProfile = {
+  id: 'artist',
+  name: 'Artist Mode',
+  tools: ['select', 'brush', 'eraser', 'eyedropper'],
+  settings: {
+    gridEnabled: false,
+    snapToGrid: false,
+    showGuides: false,
+    pixelGrid: true,
+    pressureSensitivity: true,
+    colorBlending: true
+  }
+}
+
+const brandMode: WorkspaceProfile = {
+  id: 'brand',
+  name: 'Brand Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+const developerMode: WorkspaceProfile = {
+  id: 'developer',
+  name: 'Developer Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+export const useWorkspaceStore = create<WorkspaceState>()(
+  subscribeWithSelector((set, get) => ({
+    currentProfile: designerMode,
+    profiles: [designerMode, artistMode, brandMode, developerMode],
+    
+    switchProfile: (profileId) => {
+      const state = get()
+      const profile = state.profiles.find(p => p.id === profileId)
+      if (profile) {
+        set((state) => ({ ...state, currentProfile: profile }))
+      }
+    },
+    
+    customizeProfile: (settings) => {
+      set((state) => ({
+        ...state,
+        currentProfile: {
+          ...state.currentProfile,
+          settings: {
+            ...state.currentProfile.settings,
+            ...settings
+          }
+        }
+      }))
+    },
+    
+    addProfile: (profile) => {
+      const newProfile = {
+        ...profile,
+        id: Math.random().toString(36).substr(2, 9)
+      }
+      
+      set((state) => ({
+        ...state,
+        profiles: [...state.profiles, newProfile],
+        currentProfile: newProfile
+      }))
+    },
+    
+    removeProfile: (profileId) => {
+      set((state) => {
+        const profiles = state.profiles.filter(p => p.id !== profileId)
+        const currentProfile = profiles[0] || state.currentProfile
+        
+        return {
+          ...state,
+          profiles,
+          currentProfile
+        }
+      })
+    }
+  }))
+)
+
+--------------------------------------------------------------------------------
+FILE: src\lib\utils.ts
+SIZE: 3112 bytes
+MODIFIED: 2025-12-27 22:37:08
+================================================================================
+import { type ClassValue, clsx } from "clsx"
+
+export function cn(...inputs: ClassValue[]) {
+  return clsx(inputs)
+}
+
+export function generateId(): string {
+  return Math.random().toString(36).substr(2, 9)
+}
+
+export function debounce<T extends (...args: any[]) => any>(
+  func: T,
+  wait: number
+): (...args: Parameters<T>) => void {
+  let timeout: NodeJS.Timeout | null = null
+  
+  return (...args: Parameters<T>) => {
+    if (timeout) {
+      clearTimeout(timeout)
+    }
+    
+    timeout = setTimeout(() => {
+      func(...args)
+    }, wait)
+  }
+}
+
+export function throttle<T extends (...args: any[]) => any>(
+  func: T,
+  limit: number
+): (...args: Parameters<T>) => void {
+  let inThrottle: boolean
+  
+  return (...args: Parameters<T>) => {
+    if (!inThrottle) {
+      func(...args)
+      inThrottle = true
+      setTimeout(() => inThrottle = false, limit)
+    }
+  }
+}
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value))
+}
+
+export function lerp(start: number, end: number, t: number): number {
+  return start * (1 - t) + end * t
+}
+
+export function distance(x1: number, y1: number, x2: number, y2: number): number {
+  return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2))
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes === 0) return '0 Bytes'
+  
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
+
+export function isValidUrl(string: string): boolean {
+  try {
+    new URL(string)
+    return true
+  } catch (_) {
+    return false
+  }
+}
+
+export function getContrastColor(hexColor: string): string {
+  // Convert hex to RGB
+  const r = parseInt(hexColor.substr(1, 2), 16)
+  const g = parseInt(hexColor.substr(3, 2), 16)
+  const b = parseInt(hexColor.substr(5, 2), 16)
+  
+  // Calculate luminance
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b
+  
+  // Return black or white based on luminance
+  return luminance > 128 ? '#000000' : '#ffffff'
+}
+
+export function downloadFile(content: string, filename: string, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+export function deepClone<T>(obj: T): T {
+  if (obj === null || typeof obj !== 'object') {
+    return obj
+  }
+  
+  if (obj instanceof Date) {
+    return new Date(obj.getTime()) as T
+  }
+  
+  if (obj instanceof Array) {
+    return obj.map(item => deepClone(item)) as T
+  }
+  
+  if (typeof obj === 'object') {
+    const clonedObj = {} as T
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        clonedObj[key] = deepClone(obj[key])
+      }
+    }
+    return clonedObj
+  }
+  
+  return obj
+}
+
+--------------------------------------------------------------------------------
+FILE: tsconfig.json
+SIZE: 629 bytes
+MODIFIED: 2025-12-27 22:37:08
+================================================================================
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+
+
+--------------------------------------------------------------------------------
+FILE: workflows\deploy.yml
+SIZE: 1099 bytes
+MODIFIED: 2025-12-27 22:37:08
+================================================================================
+name: Deploy to Vercel
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'bun'
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Run typecheck
+        run: bun typecheck
+
+      - name: Run lint
+        run: bun lint
+
+      - name: Build project
+        run: bun build
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          working-directory: ./
+          scope: ${{ secrets.VERCEL_ORG_ID }}
+
