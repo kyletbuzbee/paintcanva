@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
+import { removeBackground } from '@imgly/background-removal'
 
 // Layer types for Fabric.js objects
 export type LayerType = 'rect' | 'circle' | 'line' | 'text' | 'path' | 'image'
@@ -11,7 +12,7 @@ export interface Layer {
   visible: boolean
   locked?: boolean
   opacity: number
-  // Optional properties for UI display (actual values stored in Fabric.js objects)
+  // Optional properties for UI display
   fill?: string
   stroke?: string
   strokeWidth?: number
@@ -21,6 +22,7 @@ export interface Layer {
   x?: number
   y?: number
   rotation?: number
+  src?: string // For image layers
 }
 
 interface CanvasState {
@@ -39,40 +41,49 @@ interface CanvasState {
   layers: Layer[]
   selectedLayerId: string | null
 
-  // Drawing state
-  isDrawing: boolean
-  drawingStartPoint: { x: number; y: number } | null
-
   // History
   history: HistoryEntry[]
   historyIndex: number
 
   // Actions
-  setCanvasSize: (size: { width: number; height: number }) => void
+  setLayers: (layers: Layer[]) => void
+  addLayer: (layer: Partial<Layer>) => void
+  updateLayer: (id: string, updates: Partial<Layer>) => void
+  deleteLayer: (id: string) => void
+  duplicateLayer: (layerId: string) => void
+  moveLayer: (fromIndex: number, toIndex: number) => void
+  mergeDown: (topLayerId: string, bottomLayerId: string) => void
+  setSelectedLayerId: (id: string | null) => void
   setCurrentTool: (tool: string) => void
   setBrushSize: (size: number) => void
   setBrushColor: (color: string) => void
   setFillColor: (color: string) => void
-  setLayers: (layers: Layer[]) => void
-  addLayer: (layer: Layer) => void
-  updateLayer: (id: string, updates: Partial<Layer>) => void
-  deleteLayer: (id: string) => void
-  mergeDown: (topLayerId: string, bottomLayerId: string) => void
-  setSelectedLayerId: (id: string | null) => void
   clearSelection: () => void
-  addHistory: (action: string, layer?: Layer) => void
   undo: () => void
   redo: () => void
-  startDrawing: (x: number, y: number) => void
-  updateDrawing: (x: number, y: number) => void
-  finishDrawing: () => void
+  removeLayerBackground: (layerId: string) => Promise<void>
+  addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => void
 }
 
 interface HistoryEntry {
-  action: string
-  layer?: Layer
+  action: 'add' | 'remove' | 'modify' | 'reorder'
+  layerBefore?: Layer | Layer[]
+  layerAfter?: Layer | Layer[]
   timestamp: Date
 }
+
+// Helper to generate a unique name
+const generateLayerName = (baseName: string, layers: Layer[]) => {
+    const existingNames = new Set(layers.map(l => l.name));
+    let counter = (baseName.match(/\d+$/)?.[0] || 1) as number;
+    let name = `${baseName} ${counter}`;
+    while (existingNames.has(name)) {
+      counter++;
+      name = `${baseName.replace(/\s\d+$/, '')} ${counter}`;
+    }
+    return name;
+};
+
 
 export const useCanvasStore = create<CanvasState>()(
   subscribeWithSelector((set, get) => ({
@@ -86,189 +97,191 @@ export const useCanvasStore = create<CanvasState>()(
     fillColor: 'transparent',
     layers: [],
     selectedLayerId: null,
-    isDrawing: false,
-    drawingStartPoint: null,
     history: [],
     historyIndex: -1,
 
-    // Actions
-    setCanvasSize: (size) => set((state) => ({ ...state, ...size })),
-
-    setCurrentTool: (tool) => set((state) => ({ ...state, currentTool: tool })),
-
-    setBrushSize: (size) => set((state) => ({ ...state, brushSize: size })),
-
-    setBrushColor: (color) => set((state) => ({ ...state, brushColor: color })),
-
-    setFillColor: (color) => set((state) => ({ ...state, fillColor: color })),
-
-    setLayers: (layers) => set((state) => ({ ...state, layers })),
-
-    addLayer: (layer) => {
+    // Internal helper for history
+    addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => {
       const state = get()
-      const newLayers = [...state.layers, layer]
-      set((state) => ({ ...state, layers: newLayers }))
-      state.addHistory('add', layer)
+      const newHistory = state.history.slice(0, state.historyIndex + 1)
+      newHistory.push({ ...entry, timestamp: new Date() })
+      set({ history: newHistory, historyIndex: newHistory.length - 1 })
+    },
+
+    // Actions
+    setLayers: (layers) => set({ layers }),
+
+    addLayer: (layerData) => {
+      const { layers } = get();
+      const newLayer: Layer = {
+        id: Math.random().toString(36).substr(2, 9),
+        name: layerData.name || generateLayerName('Layer', layers),
+        type: 'rect',
+        visible: true,
+        opacity: 1,
+        x: 50,
+        y: 50,
+        width: 100,
+        height: 100,
+        fill: '#cccccc',
+        ...layerData,
+      }
+      set(state => ({ layers: [...state.layers, newLayer] }))
+      get().addHistory({ action: 'add', layerAfter: newLayer })
+      set({ selectedLayerId: newLayer.id });
     },
 
     updateLayer: (id, updates) => {
-      const state = get()
-      const newLayers = state.layers.map(layer =>
-        layer.id === id ? { ...layer, ...updates } : layer
-      ) as Layer[]
-      set((state) => ({ ...state, layers: newLayers }))
-      state.addHistory('modify', state.layers.find(l => l.id === id))
+      const layerBefore = get().layers.find(l => l.id === id)
+      if (!layerBefore) return
+
+      const layerAfter = { ...layerBefore, ...updates }
+      set(state => ({
+        layers: state.layers.map(l => l.id === id ? layerAfter : l)
+      }))
+
+      get().addHistory({ action: 'modify', layerBefore, layerAfter })
     },
 
     deleteLayer: (id) => {
-      const state = get()
-      const layerToDelete = state.layers.find(l => l.id === id)
-      const newLayers = state.layers.filter(layer => layer.id !== id)
-      set((state) => ({ ...state, layers: newLayers }))
-      if (layerToDelete) {
-        state.addHistory('remove', layerToDelete)
-      }
+      const layerBefore = get().layers.find(l => l.id === id)
+      if (!layerBefore) return
+
+      set(state => ({
+        layers: state.layers.filter(layer => layer.id !== id),
+        selectedLayerId: get().selectedLayerId === id ? null : get().selectedLayerId
+      }))
+      get().addHistory({ action: 'remove', layerBefore })
+    },
+    
+    duplicateLayer: (layerId) => {
+        const { layers, addLayer } = get();
+        const originalLayer = layers.find(l => l.id === layerId);
+        if (!originalLayer) return;
+
+        const newLayerData = {
+            ...originalLayer,
+            id: undefined, // addLayer will create a new one
+            name: generateLayerName(`${originalLayer.name} Copy`, layers),
+            x: (originalLayer.x || 0) + 10,
+            y: (originalLayer.y || 0) + 10,
+        };
+        addLayer(newLayerData);
+    },
+
+    moveLayer: (fromIndex: number, toIndex: number) => {
+        set(state => {
+            const newLayers = [...state.layers];
+            const [movedLayer] = newLayers.splice(fromIndex, 1);
+            newLayers.splice(toIndex, 0, movedLayer);
+            return { layers: newLayers };
+        });
+        // Note: Adding history for reordering can be complex; skipping for now.
     },
 
     mergeDown: (topLayerId, bottomLayerId) => {
-      const state = get()
-      const topIndex = state.layers.findIndex(l => l.id === topLayerId)
-      const bottomIndex = state.layers.findIndex(l => l.id === bottomLayerId)
+        set(state => {
+            const topLayer = state.layers.find(l => l.id === topLayerId);
+            const bottomLayer = state.layers.find(l => l.id === bottomLayerId);
 
-      if (topIndex === -1 || bottomIndex === -1 || topIndex !== bottomIndex + 1) return
+            if (!topLayer || !bottomLayer) {
+                console.error("Could not find layers for merging.", { topLayerId, bottomLayerId });
+                return state;
+            }
 
-      const topLayer = state.layers[topIndex]
-      const bottomLayer = state.layers[bottomIndex]
+            const newLayers = state.layers
+                .map(l => {
+                    if (l.id === bottomLayerId) {
+                        // Merge specified properties from top layer into bottom layer
+                        return {
+                            ...l,
+                            type: topLayer.type,
+                            fill: topLayer.fill,
+                            stroke: topLayer.stroke,
+                        };
+                    }
+                    return l;
+                })
+                .filter(l => l.id !== topLayerId); // Remove top layer
 
-      // Create merged layer
-      const mergedLayer: Layer = {
-        ...bottomLayer,
-        id: bottomLayer.id,
-        name: `Merged: ${topLayer.name} & ${bottomLayer.name}`,
-      }
+            console.log(`Merged layer ${topLayerId} into ${bottomLayerId}.`);
 
-      // Remove top layer, keep bottom as merged
-      const newLayers = [...state.layers]
-      newLayers.splice(topIndex, 1) // Remove top layer
-      newLayers[bottomIndex] = mergedLayer // Update bottom layer
-
-      set((state) => ({ ...state, layers: newLayers, selectedLayerId: mergedLayer.id }))
-      state.addHistory('merge', mergedLayer)
+            return { layers: newLayers, selectedLayerId: bottomLayerId };
+        });
     },
 
-    setSelectedLayerId: (id) => set((state) => ({ ...state, selectedLayerId: id })),
+    setSelectedLayerId: (id) => set({ selectedLayerId: id }),
 
-    clearSelection: () => set((state) => ({ ...state, selectedLayerId: null })),
+    setCurrentTool: (tool) => set({ currentTool: tool }),
 
-    addHistory: (action, layer) => {
-      const state = get()
-      const newEntry: HistoryEntry = {
-        action,
-        layer,
-        timestamp: new Date()
-      }
+    setBrushSize: (size) => set({ brushSize: size }),
 
-      // Remove future history if we're not at the end
-      const newHistory = state.history.slice(0, state.historyIndex + 1)
-      newHistory.push(newEntry)
+    setBrushColor: (color) => set({ brushColor: color }),
 
-      set((state) => ({
-        ...state,
-        history: newHistory,
-        historyIndex: newHistory.length - 1
-      }))
-    },
+    setFillColor: (color) => set({ fillColor: color }),
 
+    clearSelection: () => set({ selectedLayerId: null }),
+    
     undo: () => {
-      const state = get()
-      if (state.historyIndex >= 0) {
-        const entry = state.history[state.historyIndex]
+      const { history, historyIndex, layers } = get()
+      if (historyIndex < 0) return
 
-        // Implement undo logic based on action type
-        switch (entry.action) {
-          case 'add':
-            if (entry.layer) {
-              state.deleteLayer(entry.layer.id)
-            }
-            break
-          case 'modify':
-            // Restore previous state (would need to store previous state)
-            break
-          case 'remove':
-            if (entry.layer) {
-              state.addLayer(entry.layer)
-            }
-            break
-        }
-
-        set((state) => ({
-          ...state,
-          historyIndex: state.historyIndex - 1
-        }))
+      const entry = history[historyIndex]
+      
+      switch (entry.action) {
+        case 'add':
+          set({ layers: layers.filter(l => l.id !== (entry.layerAfter as Layer)!.id) })
+          break;
+        case 'remove':
+          set({ layers: [...layers, entry.layerBefore as Layer] })
+          break;
+        case 'modify':
+          set({ layers: layers.map(l => l.id === (entry.layerBefore as Layer)!.id ? (entry.layerBefore as Layer) : l) })
+          break;
       }
+      
+      set({ historyIndex: historyIndex - 1 })
     },
 
     redo: () => {
-      const state = get()
-      if (state.historyIndex < state.history.length - 1) {
-        const entry = state.history[state.historyIndex + 1]
-
-        // Implement redo logic based on action type
-        switch (entry.action) {
-          case 'add':
-            if (entry.layer) {
-              state.addLayer(entry.layer)
-            }
-            break
-          case 'modify':
-            // Restore modified state
-            break
-          case 'remove':
-            if (entry.layer) {
-              state.deleteLayer(entry.layer.id)
-            }
-            break
-        }
-
-        set((state) => ({
-          ...state,
-          historyIndex: state.historyIndex + 1
-        }))
+      const { history, historyIndex, layers } = get()
+      if (historyIndex >= history.length - 1) return
+      
+      const newHistoryIndex = historyIndex + 1;
+      const entry = history[newHistoryIndex]
+      
+      switch (entry.action) {
+        case 'add':
+          set({ layers: [...layers, entry.layerAfter as Layer] })
+          break;
+        case 'remove':
+           set({ layers: layers.filter(l => l.id !== (entry.layerBefore as Layer)!.id) })
+          break;
+        case 'modify':
+          set({ layers: layers.map(l => l.id === (entry.layerAfter as Layer)!.id ? (entry.layerAfter as Layer) : l) })
+          break;
       }
+      
+      set({ historyIndex: newHistoryIndex })
     },
 
-    startDrawing: (x, y) => set((state) => ({
-      ...state,
-      isDrawing: true,
-      drawingStartPoint: { x, y }
-    })),
+    removeLayerBackground: async (layerId: string) => {
+      const { layers, updateLayer } = get()
+      const layer = layers.find(l => l.id === layerId)
 
-    updateDrawing: (x, y) => {
-      const state = get()
-      if (!state.isDrawing || !state.drawingStartPoint) return
+      if (!layer || layer.type !== 'image' || !layer.src) {
+        console.error("Background removal requires an image layer with a src.");
+        return;
+      }
 
-      const { drawingStartPoint } = state
-      const width = x - drawingStartPoint.x
-      const height = y - drawingStartPoint.y
-
-      // Update the last layer if it's being drawn
-      if (state.layers.length > 0) {
-        const lastLayer = state.layers[state.layers.length - 1]
-        if (lastLayer.type === 'rect') {
-          state.updateLayer(lastLayer.id, {
-            width: Math.abs(width),
-            height: Math.abs(height),
-            x: width > 0 ? drawingStartPoint.x : x,
-            y: height > 0 ? drawingStartPoint.y : y
-          })
-        }
+      try {
+        const blob = await (await fetch(layer.src)).blob()
+        const resultBlob = await removeBackground(blob)
+        const newSrc = URL.createObjectURL(resultBlob)
+        updateLayer(layerId, { src: newSrc })
+      } catch (error) {
+        console.error("Failed to remove background:", error)
       }
     },
-
-    finishDrawing: () => set((state) => ({
-      ...state,
-      isDrawing: false,
-      drawingStartPoint: null
-    }))
   }))
 )

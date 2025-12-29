@@ -1,6 +1,4 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@import "tailwindcss";
 
 :root {
   --background: 0 0% 100%;
@@ -47,12 +45,22 @@
   --ring: 224.3 76.3% 94.1%;
 }
 
-* {
-  @apply border-border;
+:root {
+  --font-sans: var(--font-inter);
 }
 
+/*
+  In Tailwind v4, standard CSS is preferred over @apply for simple global resets,
+  but @apply works if the classes are defined in the config.
+*/
 body {
-  @apply bg-background text-foreground;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+}
+
+* {
+  border-color: hsl(var(--border));
 }
 
 /* Custom scrollbar styles */
@@ -62,37 +70,44 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-gray-100 dark:bg-gray-800;
+  background-color: #f3f4f6;
+  background-color: theme('colors.gray.100');
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+  background-color: #9ca3af;
+  background-color: theme('colors.gray.300');
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-400 dark:bg-gray-500;
+  background-color: #6b7280;
+  background-color: theme('colors.gray.400');
 }
 
 /* Canvas-specific styles */
 .canvas-container {
-  @apply relative w-full h-full;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .fabric-canvas-container {
-  @apply w-full h-full;
+  width: 100%;
+  height: 100%;
 }
 
 /* Tool-specific styles */
 .tool-brush {
-  @apply cursor-crosshair;
+  cursor: crosshair;
 }
 
 .tool-select {
-  @apply cursor-default;
+  cursor: default;
 }
 
 .tool-eraser {
-  @apply cursor-cell;
+  cursor: cell;
 }
 
 /* Animation classes */
@@ -124,51 +139,4 @@ body {
 
 .slide-in-left {
   animation: slideInLeft 0.3s ease-out;
-}
-
-/* Utility classes for canvas tools */
-.cursor-brush {
-  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><circle cx='12' cy='12' r='8' fill='black' opacity='0.5'/><circle cx='12' cy='12' r='2' fill='white'/></svg>") 12 12, crosshair;
-}
-
-.cursor-eraser {
-  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><rect x='6' y='6' width='12' height='12' fill='red' opacity='0.5'/><rect x='8' y='8' width='8' height='8' fill='white'/></svg>") 12 12, cell;
-}
-
-/* Responsive design improvements */
-@media (max-width: 768px) {
-  .sidebar-hidden {
-    transform: translateX(-100%);
-  }
-  
-  .sidebar-visible {
-    transform: translateX(0);
-  }
-}
-
-/* Focus styles for accessibility */
-.focus-ring:focus {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-/* High contrast mode support */
-@media (prefers-contrast: high) {
-  .border {
-    border-width: 2px;
-  }
-  
-  .text-muted-foreground {
-    color: var(--foreground);
-    opacity: 0.7;
-  }
-}
-
-/* Reduced motion support */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }

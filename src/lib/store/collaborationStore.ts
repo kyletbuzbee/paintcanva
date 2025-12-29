@@ -13,7 +13,7 @@ interface CollaborationState {
   roomId: string | null
   collaborators: Collaborator[]
   currentUser: Collaborator | null
-  
+
   // Actions
   startCollaboration: (roomId: string) => void
   stopCollaboration: () => void
@@ -25,12 +25,12 @@ interface CollaborationState {
 }
 
 export const useCollaborationStore = create<CollaborationState>()(
-  subscribeWithSelector((set, get) => ({
+  subscribeWithSelector((set) => ({
     isCollaborating: false,
     roomId: null,
     collaborators: [],
     currentUser: null,
-    
+
     startCollaboration: (roomId) => {
       set((state) => ({
         ...state,
@@ -44,7 +44,7 @@ export const useCollaborationStore = create<CollaborationState>()(
         }
       }))
     },
-    
+
     stopCollaboration: () => {
       set((state) => ({
         ...state,
@@ -54,39 +54,39 @@ export const useCollaborationStore = create<CollaborationState>()(
         currentUser: null
       }))
     },
-    
+
     setCollaborators: (collaborators) => {
       set((state) => ({
         ...state,
         collaborators
       }))
     },
-    
+
     updateCurrentUser: (updates) => {
       set((state) => ({
         ...state,
         currentUser: state.currentUser ? { ...state.currentUser, ...updates } : null
       }))
     },
-    
+
     addCollaborator: (collaborator) => {
       set((state) => ({
         ...state,
         collaborators: [...state.collaborators, collaborator]
       }))
     },
-    
+
     removeCollaborator: (collaboratorId) => {
       set((state) => ({
         ...state,
         collaborators: state.collaborators.filter(c => c.id !== collaboratorId)
       }))
     },
-    
+
     updateCollaboratorCursor: (collaboratorId, cursor) => {
       set((state) => ({
         ...state,
-        collaborators: state.collaborators.map(c => 
+        collaborators: state.collaborators.map(c =>
           c.id === collaboratorId ? { ...c, cursor } : c
         )
       }))

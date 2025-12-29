@@ -8,29 +8,29 @@ export function generateId(): string {
   return Math.random().toString(36).substr(2, 9)
 }
 
-export function debounce<T extends (...args: any[]) => any>(
+export function debounce<T extends (...args: Parameters<T>) => ReturnType<T>>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null
-  
+
   return (...args: Parameters<T>) => {
     if (timeout) {
       clearTimeout(timeout)
     }
-    
+
     timeout = setTimeout(() => {
       func(...args)
     }, wait)
   }
 }
 
-export function throttle<T extends (...args: any[]) => any>(
+export function throttle<T extends (...args: Parameters<T>) => ReturnType<T>>(
   func: T,
   limit: number
 ): (...args: Parameters<T>) => void {
   let inThrottle: boolean
-  
+
   return (...args: Parameters<T>) => {
     if (!inThrottle) {
       func(...args)
@@ -54,11 +54,11 @@ export function distance(x1: number, y1: number, x2: number, y2: number): number
 
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) return '0 Bytes'
-  
+
   const k = 1024
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
-  
+
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
@@ -66,7 +66,7 @@ export function isValidUrl(string: string): boolean {
   try {
     new URL(string)
     return true
-  } catch (_) {
+  } catch {
     return false
   }
 }
@@ -76,10 +76,10 @@ export function getContrastColor(hexColor: string): string {
   const r = parseInt(hexColor.substr(1, 2), 16)
   const g = parseInt(hexColor.substr(3, 2), 16)
   const b = parseInt(hexColor.substr(5, 2), 16)
-  
+
   // Calculate luminance
   const luminance = 0.299 * r + 0.587 * g + 0.114 * b
-  
+
   // Return black or white based on luminance
   return luminance > 128 ? '#000000' : '#ffffff'
 }
@@ -100,15 +100,15 @@ export function deepClone<T>(obj: T): T {
   if (obj === null || typeof obj !== 'object') {
     return obj
   }
-  
+
   if (obj instanceof Date) {
     return new Date(obj.getTime()) as T
   }
-  
+
   if (obj instanceof Array) {
     return obj.map(item => deepClone(item)) as T
   }
-  
+
   if (typeof obj === 'object') {
     const clonedObj = {} as T
     for (const key in obj) {
@@ -118,6 +118,6 @@ export function deepClone<T>(obj: T): T {
     }
     return clonedObj
   }
-  
+
   return obj
 }

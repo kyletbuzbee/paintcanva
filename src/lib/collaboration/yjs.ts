@@ -1,6 +1,5 @@
 import * as Y from 'yjs'
 import { WebrtcProvider } from 'y-webrtc'
-// @ts-expect-error - fabric types not available
 import { fabric } from 'fabric'
 
 interface Collaborator {
@@ -87,9 +86,9 @@ export function initCollaboration(canvas: fabric.Canvas, roomId: string = 'defau
 
 function updateCollaboratorCursors(canvas: fabric.Canvas, collaborators: Collaborator[]) {
   // Remove old cursor indicators
-  canvas.getObjects().forEach((obj: Record<string, unknown>) => {
+  canvas.getObjects().forEach((obj) => {
     if ((obj as { name?: string }).name === 'collaborator-cursor') {
-      canvas.remove(obj as fabric.Object)
+      canvas.remove(obj)
     }
   })
 
