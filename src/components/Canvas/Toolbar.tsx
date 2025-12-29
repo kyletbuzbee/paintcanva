@@ -84,6 +84,14 @@ export const Toolbar: React.FC = () => {
       <div className="mt-auto space-y-2">
         <Button
           variant="secondary"
+          onClick={() => useCanvasStore.getState().exportCanvas('png')}
+          className="w-full"
+        >
+          <span className="mr-2">🖼️</span>
+          Export as PNG
+        </Button>
+        <Button
+          variant="secondary"
           onClick={handleMerge}
           className="w-full"
           disabled={!selectedLayerId || useCanvasStore.getState().layers.findIndex(l => l.id === selectedLayerId) === 0}

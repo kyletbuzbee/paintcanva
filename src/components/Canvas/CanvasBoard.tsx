@@ -1,10 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { fabric } from 'fabric'
 import { useCanvasStore } from '@/lib/store/canvasStore'
 import { useCollaborationStore } from '@/lib/store/collaborationStore'
-import { useWorkspaceStore } from '@/lib/store/workspaceStore'
 import { initCollaboration } from '@/lib/collaboration/yjs'
 
 interface CanvasBoardProps {
@@ -12,7 +11,7 @@ interface CanvasBoardProps {
   height?: number
 }
 
-export function CanvasBoard({ width = 800, height = 600 }: CanvasBoardProps) {
+export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [fabricCanvas, setFabricCanvas] = useState<fabric.Canvas | null>(null)
@@ -22,89 +21,58 @@ export function CanvasBoard({ width = 800, height = 600 }: CanvasBoardProps) {
     currentTool,
     brushSize,
     brushColor,
-    fillColor,
-    addHistory
-  } = useCanvasStore()
+    addHistory,
+  } = useCanvasStore();
   
-  const { isCollaborating, collaborators } = useCollaborationStore()
+  const { isCollaborating, collaborators } = useCollaborationStore();
 
+  // This is the new exportCanvas function that will be passed to the store
+  const exportCanvas = useCallback((format: 'png' | 'jpeg' | 'svg') => {
+    if (!fabricCanvas) return;
+
+    let dataUrl: string;
+    let filename: string;
+
+    switch (format) {
+      case 'svg':
+        dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fabricCanvas.toSVG())}`;
+        filename = `canvas.${format}`;
+        break;
+      case 'jpeg':
+        dataUrl = fabricCanvas.toDataURL({
+          format: 'jpeg',
+          quality: 0.8,
+        });
+        filename = `canvas.${format}`;
+        break;
+      case 'png':
+      default:
+        dataUrl = fabricCanvas.toDataURL({
+          format: 'png',
+        });
+        filename = `canvas.${format}`;
+        break;
+    }
+
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }, [fabricCanvas]);
+  
   // -- INTERNAL STATE REFS --
   // We use refs for drawing state to avoid re-renders during mouse movements
-  const isDrawing = useRef(false)
-  const startPoint = useRef({ x: 0, y: 0 })
-  const activeObject = useRef<fabric.Object | null>(null)
-
-  // 1. Initialize Canvas
-  useEffect(() => {
-    if (!canvasRef.current) return
-
-    const canvas = new fabric.Canvas(canvasRef.current, {
-      width,
-      height,
-      backgroundColor: '#ffffff',
-      selection: true,
-      preserveObjectStacking: true
-    })
-
-    setFabricCanvas(canvas)
-
-    // Initialize Collaboration (YJS)
-    if (isCollaborating) {
-      initCollaboration(canvas)
-    }
-
-    // Attach Event Listeners
-    setupCanvasEvents(canvas)
-
-    return () => {
-      canvas.dispose()
-    }
-  }, [width, height, isCollaborating])
-
-  // 2. Sync Tools & Properties (The "Wiring")
-  useEffect(() => {
-    if (!fabricCanvas) return
-
-    // Reset standard modes
-    fabricCanvas.isDrawingMode = false
-    fabricCanvas.selection = true
-    fabricCanvas.defaultCursor = 'default'
-
-    // -- BRUSH MODE --
-    if (currentTool === 'brush') {
-      fabricCanvas.isDrawingMode = true
-      fabricCanvas.freeDrawingBrush = new fabric.PencilBrush(fabricCanvas)
-      fabricCanvas.freeDrawingBrush.width = brushSize
-      fabricCanvas.freeDrawingBrush.color = brushColor
-    } 
-    // -- SHAPE MODES --
-    else if (['rectangle', 'circle'].includes(currentTool)) {
-      fabricCanvas.selection = false // Disable drag-selection so we can draw shapes
-      fabricCanvas.defaultCursor = 'crosshair'
-      
-      // Make existing objects unselectable while drawing to prevent accidental drags
-      fabricCanvas.getObjects().forEach(obj => {
-        obj.selectable = false
-        obj.evented = false
-      })
-    }
-    // -- SELECT MODE --
-    else if (currentTool === 'select') {
-      // Re-enable selection for all objects
-      fabricCanvas.getObjects().forEach(obj => {
-        obj.selectable = true
-        obj.evented = true
-      })
-    }
-
-    fabricCanvas.requestRenderAll()
-  }, [fabricCanvas, currentTool, brushSize, brushColor])
+  const isDrawing = useRef(false);
+  const startPoint = useRef({ x: 0, y: 0 });
+  const activeObject = useRef<fabric.Object | null>(null);
 
   // 3. Define Event Listeners
-  const setupCanvasEvents = (canvas: fabric.Canvas) => {
+  const setupCanvasEvents = useCallback((canvas: fabric.Canvas) => {
     
     // -> Selection Sync (Fixes Properties Panel)
-    const handleSelection = (e: fabric.IEvent) => {
+    const handleSelection = () => {
       // Selection handling would go here if needed
     }
     canvas.on('selection:created', handleSelection)
@@ -112,8 +80,8 @@ export function CanvasBoard({ width = 800, height = 600 }: CanvasBoardProps) {
     canvas.on('selection:cleared', handleSelection)
 
     // -> History Sync
-    canvas.on('object:modified', (e) => addHistory({ action: 'modify' }))
-    canvas.on('path:created', (e) => addHistory({ action: 'add' })) // For brush strokes
+    canvas.on('object:modified', () => addHistory({ action: 'modify' }))
+    canvas.on('path:created', () => addHistory({ action: 'add' })) // For brush strokes
 
     // -> Shape Drawing Logic: MouseDown
     canvas.on('mouse:down', (o) => {
@@ -203,8 +171,78 @@ export function CanvasBoard({ width = 800, height = 600 }: CanvasBoardProps) {
         }
       }
     })
-  }
+  }, [addHistory]);
 
+  // 1. Initialize Canvas
+  useEffect(() => {
+    if (!canvasRef.current) return;
+
+    const canvas = new fabric.Canvas(canvasRef.current, {
+      width,
+      height,
+      backgroundColor: '#ffffff',
+      selection: true,
+      preserveObjectStacking: true,
+    });
+
+    setFabricCanvas(canvas);
+
+    // Initialize Collaboration (YJS)
+    if (isCollaborating) {
+      initCollaboration(canvas);
+    }
+
+    // Attach Event Listeners
+    setupCanvasEvents(canvas);
+
+    return () => {
+      canvas.dispose();
+    };
+  }, [width, height, isCollaborating, setupCanvasEvents]);
+
+  useEffect(() => {
+    useCanvasStore.setState({ exportCanvas });
+  }, [fabricCanvas, exportCanvas]);
+  
+  // 2. Sync Tools & Properties (The "Wiring")
+  useEffect(() => {
+    if (!fabricCanvas) return
+
+    // Reset standard modes
+    fabricCanvas.isDrawingMode = false
+    fabricCanvas.selection = true
+    fabricCanvas.defaultCursor = 'default'
+
+    // -- BRUSH MODE --
+    if (currentTool === 'brush') {
+      fabricCanvas.isDrawingMode = true
+      fabricCanvas.freeDrawingBrush = new fabric.PencilBrush(fabricCanvas)
+      fabricCanvas.freeDrawingBrush.width = brushSize
+      fabricCanvas.freeDrawingBrush.color = brushColor
+    } 
+    // -- SHAPE MODES --
+    else if (['rectangle', 'circle'].includes(currentTool)) {
+      fabricCanvas.selection = false // Disable drag-selection so we can draw shapes
+      fabricCanvas.defaultCursor = 'crosshair'
+      
+      // Make existing objects unselectable while drawing to prevent accidental drags
+      fabricCanvas.getObjects().forEach(obj => {
+        obj.selectable = false
+        obj.evented = false
+      })
+    }
+    // -- SELECT MODE --
+    else if (currentTool === 'select') {
+      // Re-enable selection for all objects
+      fabricCanvas.getObjects().forEach(obj => {
+        obj.selectable = true
+        obj.evented = true
+      })
+    }
+
+    fabricCanvas.requestRenderAll()
+  }, [fabricCanvas, currentTool, brushSize, brushColor])
+  
   return (
     <div 
       ref={containerRef}

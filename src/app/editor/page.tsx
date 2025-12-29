@@ -7,7 +7,7 @@ import { Layers } from '@/components/Canvas/Layers'
 import { CanvasProvider } from '@/lib/canvasContext'
 import { Toaster } from 'react-hot-toast'
 
-const CanvasBoard = dynamic(() => import('@/components/Canvas/CanvasBoard').then(mod => mod.CanvasBoard), {
+const CanvasBoard = dynamic(() => import('@/components/Canvas/CanvasBoard'), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center min-h-screen">

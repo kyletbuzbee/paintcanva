@@ -45,22 +45,24 @@ interface CanvasState {
   history: HistoryEntry[]
   historyIndex: number
 
+    
   // Actions
-  setLayers: (layers: Layer[]) => void
-  addLayer: (layer: Partial<Layer>) => void
-  updateLayer: (id: string, updates: Partial<Layer>) => void
-  deleteLayer: (id: string) => void
-  duplicateLayer: (layerId: string) => void
-  moveLayer: (fromIndex: number, toIndex: number) => void
-  mergeDown: (topLayerId: string, bottomLayerId: string) => void
-  setSelectedLayerId: (id: string | null) => void
-  setCurrentTool: (tool: string) => void
-  setBrushSize: (size: number) => void
-  setBrushColor: (color: string) => void
-  setFillColor: (color: string) => void
-  clearSelection: () => void
-  undo: () => void
-  redo: () => void
+  exportCanvas: (format: 'png' | 'jpeg' | 'svg') => void;
+  setLayers: (layers: Layer[]) => void;
+  addLayer: (layer: Partial<Layer>) => void;
+  updateLayer: (id: string, updates: Partial<Layer>) => void;
+  deleteLayer: (id: string) => void;
+  duplicateLayer: (layerId: string) => void;
+  moveLayer: (fromIndex: number, toIndex: number) => void;
+  mergeDown: (topLayerId: string, bottomLayerId: string) => void;
+  setSelectedLayerId: (id: string | null) => void;
+  setCurrentTool: (tool: string) => void;
+  setBrushSize: (size: number) => void;
+  setBrushColor: (color: string) => void;
+  setFillColor: (color: string) => void;
+  clearSelection: () => void;
+  undo: () => void;
+  redo: () => void;
   removeLayerBackground: (layerId: string) => Promise<void>
   addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => void
 }
@@ -109,6 +111,11 @@ export const useCanvasStore = create<CanvasState>()(
     },
 
     // Actions
+    exportCanvas: () => {
+      // This will be implemented in the CanvasBoard component
+      // as it needs access to the Fabric.js canvas instance.
+      console.warn('exportCanvas is not implemented yet. It should be triggered on the component level.');
+    },
     setLayers: (layers) => set({ layers }),
 
     addLayer: (layerData) => {

@@ -152,8 +152,8 @@ export class CanvasPerformanceOptimizer {
                 if (this.canvas) {
                     this.canvas.remove(cachedObj);
                 }
-                if (typeof (cachedObj as any).dispose === 'function') {
-                    (cachedObj as any).dispose();
+                if (typeof (cachedObj as unknown as { dispose: () => void }).dispose === 'function') {
+                    (cachedObj as unknown as { dispose: () => void }).dispose();
                 }
                 this.objectCache.delete(id);
             }
