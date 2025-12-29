@@ -1,4 +1,6 @@
-import React from 'react'
+import React, { useRef } from 'react'
+import { useDrag, useDrop } from 'react-dnd'
+import type { Identifier, XYCoord } from 'dnd-core'
 import {
   Layers as LayersIcon,
   Eye,
@@ -14,6 +16,73 @@ import {
 } from 'lucide-react'
 import { useCanvasStore, Layer } from '../../lib/store/canvasStore'
 import { Button } from '../UI/Button'
+
+const ItemTypes = {
+  LAYER: 'layer',
+}
+
+// --- Draggable Layer Item ---
+
+interface DraggableLayerItemProps {
+  id: string;
+  index: number;
+  moveLayer: (dragIndex: number, hoverIndex: number) => void;
+  children: React.ReactNode;
+}
+
+function DraggableLayerItem({ id, index, moveLayer, children }: DraggableLayerItemProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const [{ handlerId }, drop] = useDrop<
+    { id: string; index: number },
+    void,
+    { handlerId: Identifier | null }
+  >({
+    accept: ItemTypes.LAYER,
+    collect(monitor) {
+      return {
+        handlerId: monitor.getHandlerId(),
+      };
+    },
+    hover(item, monitor) {
+      if (!ref.current) return;
+
+      const dragIndex = item.index;
+      const hoverIndex = index;
+
+      if (dragIndex === hoverIndex) return;
+
+      const hoverBoundingRect = ref.current.getBoundingClientRect();
+      const hoverMiddleY = (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
+      const clientOffset = monitor.getClientOffset();
+      const hoverClientY = (clientOffset as XYCoord).y - hoverBoundingRect.top;
+
+      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) return;
+      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) return;
+
+      moveLayer(dragIndex, hoverIndex);
+      item.index = hoverIndex;
+    },
+  });
+
+  const [{ isDragging }, drag] = useDrag({
+    type: ItemTypes.LAYER,
+    item: () => ({ id, index }),
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  });
+
+  const opacity = isDragging ? 0 : 1;
+  drag(drop(ref));
+
+  return (
+    <div ref={ref} style={{ opacity }} data-handler-id={handlerId}>
+      {children}
+    </div>
+  );
+}
+
 
 // --- Layer Item Component ---
 
@@ -146,16 +215,6 @@ export const Layers = () => {
     }
   }
 
-  const handleMove = (direction: 'up' | 'down') => {
-    const fromIndex = layers.findIndex(l => l.id === selectedLayerId)
-    if (fromIndex === -1) return
-
-    const toIndex = direction === 'up' ? fromIndex - 1 : fromIndex + 1
-    if (toIndex < 0 || toIndex >= layers.length) return
-    
-    moveLayer(fromIndex, toIndex)
-  }
-
   // Derived State
   const selectedIndex = layers.findIndex(l => l.id === selectedLayerId)
   const isTopLayer = selectedIndex === 0
@@ -191,16 +250,17 @@ export const Layers = () => {
             <p>No layers</p>
           </div>
         ) : (
-          layers.map((layer) => (
-            <LayerItem
-              key={layer.id}
-              layer={layer}
-              isSelected={selectedLayerId === layer.id}
-              onSelect={setSelectedLayerId}
-              onToggleVisibility={handleToggleVisibility}
-              onToggleLock={handleToggleLock}
-              onDelete={handleDelete}
-            />
+          layers.map((layer, index) => (
+            <DraggableLayerItem key={layer.id} id={layer.id} index={index} moveLayer={moveLayer}>
+              <LayerItem
+                layer={layer}
+                isSelected={selectedLayerId === layer.id}
+                onSelect={setSelectedLayerId}
+                onToggleVisibility={handleToggleVisibility}
+                onToggleLock={handleToggleLock}
+                onDelete={handleDelete}
+              />
+            </DraggableLayerItem>
           ))
         )}
       </div>
@@ -257,7 +317,7 @@ export const Layers = () => {
 
                 <Button
                 variant="outline"
-                onClick={() => handleMove('up')}
+                onClick={() => moveLayer(selectedIndex, selectedIndex - 1)}
                 disabled={!selectedLayerId || isTopLayer}
                 className="flex flex-col items-center justify-center p-2 rounded-lg"
                 title="Move Up"
@@ -268,7 +328,7 @@ export const Layers = () => {
 
                 <Button
                 variant="outline"
-                onClick={() => handleMove('down')}
+                onClick={() => moveLayer(selectedIndex, selectedIndex + 1)}
                 disabled={!selectedLayerId || isBottomLayer}
                 className="flex flex-col items-center justify-center p-2 rounded-lg"
                 title="Move Down"

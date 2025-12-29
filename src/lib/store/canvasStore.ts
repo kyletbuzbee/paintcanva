@@ -23,6 +23,9 @@ export interface Layer {
   y?: number
   rotation?: number
   src?: string // For image layers
+  text?: string // For text layers
+  fontSize?: number // For text layers
+  textAlign?: 'left' | 'center' | 'right' // For text layers
 }
 
 interface CanvasState {

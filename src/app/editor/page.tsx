@@ -1,16 +1,18 @@
-'use client'
-
 import dynamic from 'next/dynamic'
-import { Toolbar } from '@/components/Canvas/Toolbar'
+import { DndProvider } from 'react-dnd'
+import { HTML5Backend } from 'react-dnd-html5-backend'
+import { AssetPanel } from '@/components/layout/AssetPanel'
 import Properties from '@/components/Canvas/Properties'
 import { Layers } from '@/components/Canvas/Layers'
 import { CanvasProvider } from '@/lib/canvasContext'
 import { Toaster } from 'react-hot-toast'
+import { Header } from '@/components/layout/Header'
+import { ContextualToolbar } from '@/components/Canvas/ContextualToolbar'
 
 const CanvasBoard = dynamic(() => import('@/components/Canvas/CanvasBoard'), {
   ssr: false,
   loading: () => (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center w-full h-full">
       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
     </div>
   )
@@ -18,17 +20,21 @@ const CanvasBoard = dynamic(() => import('@/components/Canvas/CanvasBoard'), {
 
 export default function EditorPage() {
   return (
-    <CanvasProvider>
-          <div className="flex h-screen bg-gray-50 dark:bg-gray-900 overflow-hidden">
+    <DndProvider backend={HTML5Backend}>
+      <CanvasProvider>
+        <div className="flex flex-col h-screen bg-gray-100 dark:bg-gray-900">
+          <Header />
+          <div className="flex flex-1 overflow-hidden">
             {/* Left Sidebar */}
-            <div className="w-16 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col z-10">
-              <Toolbar />
+            <div className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col z-10">
+              <AssetPanel />
             </div>
 
-            {/* Main Canvas Area */}
-            <div className="flex-1 relative">
+            {/* Main Workspace */}
+            <main className="flex-1 flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-800/50 relative">
+              <ContextualToolbar />
               <CanvasBoard />
-            </div>
+            </main>
 
             {/* Right Sidebar */}
             <div className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col z-10">
@@ -40,7 +46,9 @@ export default function EditorPage() {
               </div>
             </div>
           </div>
-          <Toaster position="bottom-right" />
+        </div>
+        <Toaster position="bottom-right" />
       </CanvasProvider>
+    </DndProvider>
   )
 }

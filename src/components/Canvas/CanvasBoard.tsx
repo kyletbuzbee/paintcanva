@@ -13,8 +13,10 @@ interface CanvasBoardProps {
 
 export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const drawingCanvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [fabricCanvas, setFabricCanvas] = useState<fabric.Canvas | null>(null)
+  const [drawingCanvas, setDrawingCanvas] = useState<fabric.Canvas | null>(null)
 
   // -- STORE CONNECTIONS --
   const {
@@ -81,7 +83,17 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
 
     // -> History Sync
     canvas.on('object:modified', () => addHistory({ action: 'modify' }))
-    canvas.on('path:created', () => addHistory({ action: 'add' })) // For brush strokes
+    canvas.on('path:created', (e) => {
+      if (currentTool === 'brush') {
+        // Flatten the drawing canvas into an image and add it to the main canvas
+        const dataURL = (drawingCanvas as fabric.Canvas).toDataURL();
+        fabric.Image.fromURL(dataURL, (img) => {
+          (fabricCanvas as fabric.Canvas).add(img);
+          (drawingCanvas as fabric.Canvas).clear();
+        });
+      }
+      addHistory({ action: 'add' })
+    })
 
     // -> Shape Drawing Logic: MouseDown
     canvas.on('mouse:down', (o) => {
@@ -171,11 +183,11 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
         }
       }
     })
-  }, [addHistory]);
+  }, [addHistory, currentTool, drawingCanvas, fabricCanvas]);
 
   // 1. Initialize Canvas
   useEffect(() => {
-    if (!canvasRef.current) return;
+    if (!canvasRef.current || !drawingCanvasRef.current) return;
 
     const canvas = new fabric.Canvas(canvasRef.current, {
       width,
@@ -185,7 +197,14 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
       preserveObjectStacking: true,
     });
 
+    const dCanvas = new fabric.Canvas(drawingCanvasRef.current, {
+      width,
+      height,
+      isDrawingMode: true,
+    });
+
     setFabricCanvas(canvas);
+    setDrawingCanvas(dCanvas);
 
     // Initialize Collaboration (YJS)
     if (isCollaborating) {
@@ -197,6 +216,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
 
     return () => {
       canvas.dispose();
+      dCanvas.dispose();
     };
   }, [width, height, isCollaborating, setupCanvasEvents]);
 
@@ -206,22 +226,24 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
   
   // 2. Sync Tools & Properties (The "Wiring")
   useEffect(() => {
-    if (!fabricCanvas) return
+    if (!fabricCanvas || !drawingCanvas) return
+
+    if (currentTool === 'brush') {
+      drawingCanvas.isDrawingMode = true;
+      drawingCanvas.freeDrawingBrush = new fabric.PencilBrush(drawingCanvas)
+      drawingCanvas.freeDrawingBrush.width = brushSize
+      drawingCanvas.freeDrawingBrush.color = brushColor
+    } else {
+      drawingCanvas.isDrawingMode = false;
+    }
 
     // Reset standard modes
     fabricCanvas.isDrawingMode = false
     fabricCanvas.selection = true
     fabricCanvas.defaultCursor = 'default'
 
-    // -- BRUSH MODE --
-    if (currentTool === 'brush') {
-      fabricCanvas.isDrawingMode = true
-      fabricCanvas.freeDrawingBrush = new fabric.PencilBrush(fabricCanvas)
-      fabricCanvas.freeDrawingBrush.width = brushSize
-      fabricCanvas.freeDrawingBrush.color = brushColor
-    } 
     // -- SHAPE MODES --
-    else if (['rectangle', 'circle'].includes(currentTool)) {
+    if (['rectangle', 'circle'].includes(currentTool)) {
       fabricCanvas.selection = false // Disable drag-selection so we can draw shapes
       fabricCanvas.defaultCursor = 'crosshair'
       
@@ -241,7 +263,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     }
 
     fabricCanvas.requestRenderAll()
-  }, [fabricCanvas, currentTool, brushSize, brushColor])
+  }, [fabricCanvas, drawingCanvas, currentTool, brushSize, brushColor])
   
   return (
     <div 
@@ -250,6 +272,10 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     >
       <canvas 
         ref={canvasRef}
+        className="absolute inset-0 outline-none"
+      />
+      <canvas
+        ref={drawingCanvasRef}
         className="absolute inset-0 outline-none"
       />
       

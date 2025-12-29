@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCanvasStore } from '../../lib/store/canvasStore';
 import { Button } from '../UI/Button';
+import clsx from 'clsx';
 
 export const Toolbar: React.FC = () => {
   const { 
@@ -31,12 +32,15 @@ export const Toolbar: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col space-y-4 p-4 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 shadow-sm">
+    <div className="flex flex-col space-y-4 p-4 bg-white dark:bg-gray-800">
       <div className="space-y-2">
         <Button
           variant={mode === 'vector' ? 'default' : 'outline'}
           onClick={() => setCurrentTool('select')}
-          className="w-full justify-start"
+          className={clsx(
+            "w-full justify-start",
+            mode === 'vector' && "bg-primary/10 border-l-4 border-primary"
+          )}
         >
           <span className="mr-2">🎨</span>
           Vector Mode
@@ -44,7 +48,10 @@ export const Toolbar: React.FC = () => {
         <Button
           variant={mode === 'paint' ? 'default' : 'outline'}
           onClick={() => setCurrentTool('brush')}
-          className="w-full justify-start"
+          className={clsx(
+            "w-full justify-start",
+            mode === 'paint' && "bg-primary/10 border-l-4 border-primary"
+          )}
         >
           <span className="mr-2">🖌️</span>
           Paint Mode
@@ -82,14 +89,6 @@ export const Toolbar: React.FC = () => {
       )}
 
       <div className="mt-auto space-y-2">
-        <Button
-          variant="secondary"
-          onClick={() => useCanvasStore.getState().exportCanvas('png')}
-          className="w-full"
-        >
-          <span className="mr-2">🖼️</span>
-          Export as PNG
-        </Button>
         <Button
           variant="secondary"
           onClick={handleMerge}
