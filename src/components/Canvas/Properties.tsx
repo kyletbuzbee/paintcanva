@@ -18,7 +18,6 @@ export default function Properties() {
     updateLayer,
     deleteLayer,
     clearSelection,
-    setBrushColor,
     removeLayerBackground,
   } = useCanvasStore()
 
@@ -47,14 +46,14 @@ export default function Properties() {
         if (selectedLayer) {
           return (
             <div className="p-4 space-y-4">
-              <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 className="text-sm font-medium text-gray-300">
                   Selected: <span className="capitalize">{selectedLayer.type}</span>
                 </h3>
                 <Button
                   variant="ghost"
                   onClick={() => clearSelection()}
-                  className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800"
+                  className="text-xs text-blue-400 hover:text-blue-200"
                 >
                   Clear
                 </Button>
@@ -63,20 +62,20 @@ export default function Properties() {
               <div className="space-y-4">
                 {/* Fill Color */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Fill Color
                   </label>
                   <div className="flex flex-col space-y-2">
                     <div className="flex items-center space-x-2">
                       <div
-                        className="w-8 h-8 rounded border-2 border-gray-300 dark:border-gray-600 cursor-pointer shadow-sm"
+                        className="w-8 h-8 rounded border-2 border-white/10 cursor-pointer shadow-sm"
                         style={{ backgroundColor: selectedLayer.fill }}
                         onClick={() => {
                           setShowColorPicker(activeColorProp !== 'fill' || !showColorPicker)
                           setActiveColorProp('fill')
                         }}
                       />
-                      <span className="text-sm text-gray-600 dark:text-gray-400 uppercase">{selectedLayer.fill}</span>
+                      <span className="text-sm text-gray-400 uppercase">{selectedLayer.fill}</span>
                     </div>
                     {showColorPicker && activeColorProp === 'fill' && (
                       <div className="mt-2 relative z-10">
@@ -91,20 +90,20 @@ export default function Properties() {
 
                 {/* Stroke Color */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Stroke Color
                   </label>
                   <div className="flex flex-col space-y-2">
                     <div className="flex items-center space-x-2">
                       <div
-                        className="w-8 h-8 rounded border-2 border-gray-300 dark:border-gray-600 cursor-pointer shadow-sm"
+                        className="w-8 h-8 rounded border-2 border-white/10 cursor-pointer shadow-sm"
                         style={{ backgroundColor: selectedLayer.stroke }}
                         onClick={() => {
                           setShowColorPicker(activeColorProp !== 'stroke' || !showColorPicker)
                           setActiveColorProp('stroke')
                         }}
                       />
-                      <span className="text-sm text-gray-600 dark:text-gray-400 uppercase">{selectedLayer.stroke}</span>
+                      <span className="text-sm text-gray-400 uppercase">{selectedLayer.stroke}</span>
                     </div>
                     {showColorPicker && activeColorProp === 'stroke' && (
                       <div className="mt-2 relative z-10">
@@ -132,7 +131,7 @@ export default function Properties() {
                   <Button
                     variant="outline"
                     onClick={() => deleteLayer(selectedLayer.id)}
-                    className="text-xs text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
+                    className="text-xs text-red-400 hover:text-red-300 border-white/10 hover:border-white/20"
                   >
                     <Trash2 className="w-3 h-3 mr-2" />
                     Delete
@@ -141,7 +140,7 @@ export default function Properties() {
 
                 {/* AI Actions for Images */}
                 {selectedLayer.type === 'image' && (
-                  <div className="border-t border-gray-100 pt-4">
+                  <div className="border-t border-white/10 pt-4">
                     <Button
                       variant="outline"
                       onClick={handleRemoveBackground}
@@ -155,42 +154,42 @@ export default function Properties() {
 
                 {/* Specific Layer Props */}
                 {selectedLayer.type === 'rect' && (
-                  <div className="grid grid-cols-2 gap-4 border-t border-gray-100 pt-4">
+                  <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                      <label className="block text-xs font-medium text-gray-400 mb-1">
                         Width
                       </label>
                       <input
                         type="number"
                         value={Math.round(selectedLayer.width || 0)}
                         onChange={(e) => updateLayer(selectedLayer.id, { width: parseInt(e.target.value) })}
-                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-2 py-1 text-sm border border-white/10 bg-slate-800 text-white rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-500 mb-1">
+                      <label className="block text-xs font-medium text-gray-400 mb-1">
                         Height
                       </label>
                       <input
                         type="number"
                         value={Math.round(selectedLayer.height || 0)}
                         onChange={(e) => updateLayer(selectedLayer.id, { height: parseInt(e.target.value) })}
-                        className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="w-full px-2 py-1 text-sm border border-white/10 bg-slate-800 text-white rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
                       />
                     </div>
                   </div>
                 )}
 
                 {selectedLayer.type === 'circle' && (
-                  <div className="border-t border-gray-100 pt-4">
-                    <label className="block text-xs font-medium text-gray-500 mb-1">
+                  <div className="border-t border-white/10 pt-4">
+                    <label className="block text-xs font-medium text-gray-400 mb-1">
                       Radius
                     </label>
                     <input
                       type="number"
                       value={Math.round(selectedLayer.radius || 0)}
                       onChange={(e) => updateLayer(selectedLayer.id, { radius: parseInt(e.target.value) })}
-                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                      className="w-full px-2 py-1 text-sm border border-white/10 bg-slate-800 text-white rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
                     />
                   </div>
                 )}
@@ -199,14 +198,14 @@ export default function Properties() {
           )
         }
         return (
-          <div className="p-4 text-center text-gray-500 dark:text-gray-400 text-sm mt-10">
+          <div className="p-4 text-center text-gray-400 text-sm mt-10">
             <p>Select an object to edit properties</p>
           </div>
         )
 
       default:
         return (
-          <div className="p-4 text-center text-gray-500 dark:text-gray-400 text-sm mt-10">
+          <div className="p-4 text-center text-gray-400 text-sm mt-10">
             No properties for {currentTool}
           </div>
         )
@@ -214,10 +213,10 @@ export default function Properties() {
   }
 
   return (
-    <div className="border-b border-gray-200 dark:border-gray-700 h-full flex flex-col bg-white">
-      <div className="p-4 border-b border-gray-100">
+    <div className="border-b border-white/10 h-full flex flex-col bg-slate-900">
+      <div className="p-4 border-b border-white/10">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+          <h2 className="text-lg font-semibold text-white">
             Properties
           </h2>
         </div>

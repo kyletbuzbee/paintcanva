@@ -7,6 +7,10 @@ import { initCollaboration } from '@/lib/collaboration/yjs'
 import { useCanvasRef } from '@/lib/canvasContext' // Import useCanvasRef
 import { fabric } from 'fabric' // Import fabric for type information
 
+interface PathCreatedEvent extends fabric.IEvent<MouseEvent> {
+  path: fabric.Path;
+}
+
 interface CanvasBoardProps {
   width?: number
   height?: number
@@ -30,6 +34,8 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     brushColor,
     fillColor,
     addHistory,
+    addLayer,
+    updateLayer,
   } = useCanvasStore();
   
   const { isCollaborating, collaborators } = useCollaborationStore();
@@ -231,11 +237,37 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     // Attach Event Listeners
     setupCanvasEvents(canvas);
 
+    canvas.on('path:created', (e) => {
+      const newPath = (e as PathCreatedEvent).path;
+      // This ensures the "Layer" panel in your picture adds an item immediately
+      addLayer({
+        id: crypto.randomUUID(),
+        type: 'path',
+        name: 'Brush Stroke',
+        visible: true,
+        locked: false,
+        opacity: newPath.opacity || 1,
+      });
+    });
+
+    canvas.on('object:modified', (e) => {
+      const activeObject = e.target as fabric.Object & { id: string };
+      if (!activeObject) return;
+      
+      // Syncs the X, Y, and Scale back to your Sidebar
+      updateLayer(activeObject.id!, { // 'id!' is used to assert that id is not null
+        x: activeObject.left,
+        y: activeObject.top,
+        width: activeObject.width! * activeObject.scaleX!,
+        height: activeObject.height! * activeObject.scaleY!,
+      });
+    });
+
     return () => {
       canvas.dispose();
       dCanvas.dispose();
     };
-  }, [width, height, isCollaborating, setupCanvasEvents, fabricCanvasRef]); // No fabric dependency here, as it's globally imported
+  }, [width, height, isCollaborating, setupCanvasEvents, fabricCanvasRef, addLayer, updateLayer]); // Added addLayer, updateLayer to dependencies
 
   useEffect(() => {
     if (fabricCanvasRef.current) { // Depend on fabricCanvasRef.current

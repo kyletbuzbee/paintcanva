@@ -23,9 +23,9 @@ export default function EditorPage() {
     return (
         <DndProvider backend={HTML5Backend}>
             <CanvasProvider>
-                <main className="flex h-screen w-full bg-gray-50 dark:bg-gray-900 overflow-hidden">
+                <main className="flex h-screen w-full bg-slate-950 overflow-hidden">
                     {/* Left Sidebar - Tools */}
-                    <aside className="z-10 w-16 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full shadow-sm">
+                    <aside className="z-10 w-16 bg-slate-900 border-r border-white/10 flex flex-col h-full shadow-sm">
                         <Toolbar />
                     </aside>
 
@@ -36,11 +36,11 @@ export default function EditorPage() {
                     </section>
 
                     {/* Right Sidebar - Properties & Layers */}
-                    <aside className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col h-full z-10 overflow-hidden">
-                        <div className="flex-1 overflow-y-auto">
+                    <aside className="w-80 h-full flex flex-col border-l border-white/10 bg-slate-900">
+                        <div className="flex-1 overflow-y-auto p-4">
                             <Properties />
                         </div>
-                        <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                        <div className="h-1/3 border-t border-white/10 bg-slate-900/50">
                             <Layers />
                         </div>
                     </aside>

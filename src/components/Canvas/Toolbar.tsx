@@ -32,7 +32,7 @@ export const Toolbar: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col space-y-4 p-4 bg-white dark:bg-gray-800">
+    <div className="flex flex-col space-y-4 p-4 bg-slate-900">
       <div className="space-y-2">
         <Button
           variant={mode === 'vector' ? 'default' : 'outline'}
@@ -59,7 +59,7 @@ export const Toolbar: React.FC = () => {
       </div>
 
       {mode === 'paint' && (
-        <div className="space-y-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+        <div className="space-y-4 p-4 bg-slate-800 rounded-lg">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Brush Color

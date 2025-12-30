@@ -6,9 +6,9 @@ export const Header: React.FC = () => {
   const { undo, redo } = useCanvasStore();
 
   return (
-    <header className="flex items-center justify-between p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+    <header className="flex items-center justify-between p-4 bg-slate-900 border-b border-white/10">
       <div className="flex items-center space-x-4">
-        <h1 className="text-lg font-semibold">PaintCanva</h1>
+        <h1 className="text-lg font-semibold text-white">PaintCanva</h1>
       </div>
       <div className="flex items-center space-x-2">
         <Button variant="ghost" onClick={undo}>Undo</Button>
