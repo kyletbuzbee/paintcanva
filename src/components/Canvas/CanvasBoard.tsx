@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { fabric } from 'fabric'
 import { useCanvasStore } from '@/lib/store/canvasStore'
 import { useCollaborationStore } from '@/lib/store/collaborationStore'
 import { initCollaboration } from '@/lib/collaboration/yjs'
+import { useCanvasRef } from '@/lib/canvasContext' // Import useCanvasRef
+import { fabric } from 'fabric' // Import fabric for type information
 
 interface CanvasBoardProps {
   width?: number
@@ -12,17 +13,21 @@ interface CanvasBoardProps {
 }
 
 export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null) // This will be the actual canvas DOM element
+  const fabricCanvasRef = useCanvasRef(); // This will give us the fabric.Canvas instance from the context.
+
+
   const drawingCanvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
-  const [fabricCanvas, setFabricCanvas] = useState<fabric.Canvas | null>(null)
-  const [drawingCanvas, setDrawingCanvas] = useState<fabric.Canvas | null>(null)
+  // const fabricCanvasInstanceRef = useRef<fabric.Canvas | null>(null); // Removed, now using fabricCanvasRef
+  const [drawingCanvas, setDrawingCanvas] = useState<fabric.Canvas | null>(null) // Use fabric.Canvas type
 
   // -- STORE CONNECTIONS --
   const {
     currentTool,
     brushSize,
     brushColor,
+    fillColor,
     addHistory,
   } = useCanvasStore();
   
@@ -30,18 +35,18 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
 
   // This is the new exportCanvas function that will be passed to the store
   const exportCanvas = useCallback((format: 'png' | 'jpeg' | 'svg') => {
-    if (!fabricCanvas) return;
+    if (!fabricCanvasRef.current) return; // Use fabricCanvasRef
 
     let dataUrl: string;
     let filename: string;
 
     switch (format) {
       case 'svg':
-        dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fabricCanvas.toSVG())}`;
+        dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fabricCanvasRef.current.toSVG())}`;
         filename = `canvas.${format}`;
         break;
       case 'jpeg':
-        dataUrl = fabricCanvas.toDataURL({
+        dataUrl = fabricCanvasRef.current.toDataURL({
           format: 'jpeg',
           quality: 0.8,
         });
@@ -49,7 +54,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
         break;
       case 'png':
       default:
-        dataUrl = fabricCanvas.toDataURL({
+        dataUrl = fabricCanvasRef.current.toDataURL({
           format: 'png',
         });
         filename = `canvas.${format}`;
@@ -60,18 +65,17 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     link.href = dataUrl;
     link.download = filename;
     document.body.appendChild(link);
-    link.click();
     document.body.removeChild(link);
-  }, [fabricCanvas]);
+  }, [fabricCanvasRef.current]); // Depend on fabricCanvasRef.current
   
   // -- INTERNAL STATE REFS --
   // We use refs for drawing state to avoid re-renders during mouse movements
   const isDrawing = useRef(false);
   const startPoint = useRef({ x: 0, y: 0 });
-  const activeObject = useRef<fabric.Object | null>(null);
+  const activeObject = useRef<fabric.Object | null>(null); // Use fabric.Object type
 
   // 3. Define Event Listeners
-  const setupCanvasEvents = useCallback((canvas: fabric.Canvas) => {
+  const setupCanvasEvents = useCallback((canvas: fabric.Canvas) => { // Use fabric.Canvas type
     
     // -> Selection Sync (Fixes Properties Panel)
     const handleSelection = () => {
@@ -83,31 +87,33 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
 
     // -> History Sync
     canvas.on('object:modified', () => addHistory({ action: 'modify' }))
-    canvas.on('path:created', (e) => {
-      if (currentTool === 'brush') {
+    canvas.on('path:created', () => {
+      if (currentTool === 'brush' && drawingCanvas && fabricCanvasRef.current) { 
         // Flatten the drawing canvas into an image and add it to the main canvas
-        const dataURL = (drawingCanvas as fabric.Canvas).toDataURL();
-        fabric.Image.fromURL(dataURL, (img) => {
-          (fabricCanvas as fabric.Canvas).add(img);
-          (drawingCanvas as fabric.Canvas).clear();
+        const dataURL = drawingCanvas.toDataURL(); 
+        fabric.Image.fromURL(dataURL, (img: fabric.Image) => { 
+          if (fabricCanvasRef.current) { 
+            fabricCanvasRef.current.add(img); 
+          }
+          drawingCanvas.clear(); 
         });
       }
       addHistory({ action: 'add' })
     })
 
     // -> Shape Drawing Logic: MouseDown
-    canvas.on('mouse:down', (o) => {
-      const tool = useCanvasStore.getState().currentTool
-      if (!['rectangle', 'circle'].includes(tool) || !o.pointer) return
+    canvas.on('mouse:down', (o: fabric.IEvent) => { // Use fabric.IEvent type
+      const tool = currentTool
+      if (!['rectangle', 'circle'].includes(tool) || !o.pointer) return // fabric is globally available
 
       isDrawing.current = true
       const pointer = canvas.getPointer(o.e)
       startPoint.current = { x: pointer.x, y: pointer.y }
 
-      let shape: fabric.Object | null = null
+      let shape: fabric.Object | null = null; // Use fabric.Object type
       const commonProps = {
-        fill: useCanvasStore.getState().fillColor || 'transparent',
-        stroke: useCanvasStore.getState().brushColor || '#000',
+        fill: fillColor || 'transparent',
+        stroke: brushColor || '#000',
         strokeWidth: 2,
         selectable: false, // Initially false until finished drawing
         evented: false
@@ -139,8 +145,8 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     })
 
     // -> Shape Drawing Logic: MouseMove
-    canvas.on('mouse:move', (o) => {
-      if (!isDrawing.current || !activeObject.current) return
+    canvas.on('mouse:move', (o: fabric.IEvent) => { // Use fabric.IEvent type
+      if (!isDrawing.current || !activeObject.current) return // fabric is globally available
       
       const pointer = canvas.getPointer(o.e)
       const start = startPoint.current
@@ -155,6 +161,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
         
         shape.set({ left, top, width, height })
       } else if (shape instanceof fabric.Circle) {
+        const circleShape = shape as fabric.Circle; // Assert type
         const radius = Math.sqrt(
           Math.pow(pointer.x - start.x, 2) + Math.pow(pointer.y - start.y, 2)
         ) / 2
@@ -163,7 +170,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
         const left = Math.min(start.x, pointer.x)
         const top = Math.min(start.y, pointer.y)
         
-        shape.set({ radius, left, top })
+        circleShape.set({ radius, left, top }) // Use circleShape
       }
       canvas.renderAll()
     })
@@ -177,19 +184,24 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
           addHistory({ action: 'add' })
           
           // Optional: Auto-switch back to select tool after drawing
-          // useCanvasStore.getState().setCurrentTool('select')
+          // setCurrentTool('select')
           
           activeObject.current = null
         }
       }
     })
-  }, [addHistory, currentTool, drawingCanvas, fabricCanvas]);
+  }, [addHistory, currentTool, fillColor, brushColor, drawingCanvas, fabricCanvasRef.current]); // Depend on fabricCanvasRef.current
 
   // 1. Initialize Canvas
   useEffect(() => {
-    if (!canvasRef.current || !drawingCanvasRef.current) return;
+    // Only initialize if fabric is loaded and refs are available
+    if (!canvasRef.current || !drawingCanvasRef.current) return; 
 
-    const canvas = new fabric.Canvas(canvasRef.current, {
+    // Important: fabric.Canvas needs the DOM element, not the ref object itself for its first argument
+    const mainCanvasElement = canvasRef.current;
+    const drawingCanvasElement = drawingCanvasRef.current;
+
+    const canvas = new fabric.Canvas(mainCanvasElement, {
       width,
       height,
       backgroundColor: '#ffffff',
@@ -197,13 +209,13 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
       preserveObjectStacking: true,
     });
 
-    const dCanvas = new fabric.Canvas(drawingCanvasRef.current, {
+    const dCanvas = new fabric.Canvas(drawingCanvasElement, {
       width,
       height,
       isDrawingMode: true,
     });
 
-    setFabricCanvas(canvas);
+    fabricCanvasRef.current = canvas; // Store fabric.Canvas instance
     setDrawingCanvas(dCanvas);
 
     // Initialize Collaboration (YJS)
@@ -218,15 +230,17 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
       canvas.dispose();
       dCanvas.dispose();
     };
-  }, [width, height, isCollaborating, setupCanvasEvents]);
+  }, [width, height, isCollaborating, setupCanvasEvents]); // No fabric dependency here, as it's globally imported
 
   useEffect(() => {
-    useCanvasStore.setState({ exportCanvas });
-  }, [fabricCanvas, exportCanvas]);
+    if (fabricCanvasRef.current) { // Depend on fabricCanvasRef.current
+      useCanvasStore.setState({ exportCanvas });
+    }
+  }, [fabricCanvasRef.current, exportCanvas]); // Depend on fabricCanvasRef.current
   
   // 2. Sync Tools & Properties (The "Wiring")
   useEffect(() => {
-    if (!fabricCanvas || !drawingCanvas) return
+    if (!fabricCanvasRef.current || !drawingCanvas) return // No fabric dependency here, as it's globally imported
 
     if (currentTool === 'brush') {
       drawingCanvas.isDrawingMode = true;
@@ -238,32 +252,33 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     }
 
     // Reset standard modes
-    fabricCanvas.isDrawingMode = false
-    fabricCanvas.selection = true
-    fabricCanvas.defaultCursor = 'default'
+    if (fabricCanvasRef.current) { // Null check
+      fabricCanvasRef.current.isDrawingMode = false 
+      fabricCanvasRef.current.selection = true 
+      fabricCanvasRef.current.defaultCursor = 'default' 
 
-    // -- SHAPE MODES --
-    if (['rectangle', 'circle'].includes(currentTool)) {
-      fabricCanvas.selection = false // Disable drag-selection so we can draw shapes
-      fabricCanvas.defaultCursor = 'crosshair'
-      
-      // Make existing objects unselectable while drawing to prevent accidental drags
-      fabricCanvas.getObjects().forEach(obj => {
-        obj.selectable = false
-        obj.evented = false
-      })
-    }
-    // -- SELECT MODE --
-    else if (currentTool === 'select') {
-      // Re-enable selection for all objects
-      fabricCanvas.getObjects().forEach(obj => {
-        obj.selectable = true
-        obj.evented = true
-      })
-    }
+      // -- SHAPE MODES --
+      if (['rectangle', 'circle'].includes(currentTool)) {
+        fabricCanvasRef.current.selection = false 
+        fabricCanvasRef.current.defaultCursor = 'crosshair' 
+        
+        // Make existing objects unselectable while drawing to prevent accidental drags
+        fabricCanvasRef.current.getObjects().forEach((obj: fabric.Object) => { 
+          obj.selectable = false
+          obj.evented = false
+        })
+      }
+      // -- SELECT MODE --
+      else if (currentTool === 'select') {
+        fabricCanvasRef.current.getObjects().forEach((obj: fabric.Object) => { 
+          obj.selectable = true
+          obj.evented = true
+        })
+      }
 
-    fabricCanvas.requestRenderAll()
-  }, [fabricCanvas, drawingCanvas, currentTool, brushSize, brushColor])
+      fabricCanvasRef.current.requestRenderAll() 
+    }
+  }, [fabricCanvasRef.current, drawingCanvas, currentTool, brushSize, brushColor]) // No fabric dependency here, as it's globally imported
   
   return (
     <div 
@@ -271,7 +286,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
       className="relative w-full h-full bg-gray-50 dark:bg-gray-900 overflow-hidden"
     >
       <canvas 
-        ref={canvasRef}
+        ref={canvasRef} 
         className="absolute inset-0 outline-none"
       />
       <canvas

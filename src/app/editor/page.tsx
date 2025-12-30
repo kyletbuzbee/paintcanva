@@ -1,10 +1,12 @@
+'use client'
+
 import dynamic from 'next/dynamic'
 import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import { AssetPanel } from '@/components/layout/AssetPanel'
 import Properties from '@/components/Canvas/Properties'
 import { Layers } from '@/components/Canvas/Layers'
-import { CanvasProvider } from '@/lib/canvasContext'
+// import { CanvasProvider } from '@/lib/canvasContext' // Removed
 import { Toaster } from 'react-hot-toast'
 import { Header } from '@/components/layout/Header'
 import { ContextualToolbar } from '@/components/Canvas/ContextualToolbar'
@@ -21,7 +23,7 @@ const CanvasBoard = dynamic(() => import('@/components/Canvas/CanvasBoard'), {
 export default function EditorPage() {
   return (
     <DndProvider backend={HTML5Backend}>
-      <CanvasProvider>
+      {/* <CanvasProvider> */} {/* Removed */}
         <div className="flex flex-col h-screen bg-gray-100 dark:bg-gray-900">
           <Header />
           <div className="flex flex-1 overflow-hidden">
@@ -48,7 +50,7 @@ export default function EditorPage() {
           </div>
         </div>
         <Toaster position="bottom-right" />
-      </CanvasProvider>
+      {/* </CanvasProvider> */} {/* Removed */}
     </DndProvider>
   )
 }
