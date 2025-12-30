@@ -16,7 +16,7 @@ import {
   Copy,
   Combine
 } from 'lucide-react'
-import { useCanvasStore, Layer } from '../../lib/store/canvasStore'
+import { useCanvasStore, Layer, LayerType } from '../../lib/store/canvasStore'
 import { Button } from '../UI/Button'
 
 const ItemTypes = {
@@ -105,13 +105,14 @@ function LayerItem({
   onToggleLock,
   onDelete
 }: LayerItemProps) {
-  const layerTypeColors = {
+  const layerTypeColors: Record<LayerType, string> = {
     rect: 'bg-blue-500',
     circle: 'bg-green-500',
     line: 'bg-purple-500',
     text: 'bg-yellow-500',
     path: 'bg-red-500',
-    image: 'bg-indigo-500'
+    image: 'bg-indigo-500',
+    eraser: 'bg-gray-500'
   }
 
   return (

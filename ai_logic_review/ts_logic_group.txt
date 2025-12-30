@@ -2095,3 +2095,4572 @@ export default config;
 
 [FILE_END: tailwind.config.ts]
 ################################################################################
+
+================================================================================
+FILE_BEGIN: .next\dev\types\cache-life.d.ts
+METADATA: Size=5854 bytes | Last_Modified=2025-12-29 14:45:25.352675
+================================================================================
+// Type definitions for Next.js cacheLife configs
+
+declare module 'next/cache' {
+  export { unstable_cache } from 'next/dist/server/web/spec-extension/unstable-cache'
+  export {
+    updateTag,
+    revalidateTag,
+    revalidatePath,
+    refresh,
+  } from 'next/dist/server/web/spec-extension/revalidate'
+  export { unstable_noStore } from 'next/dist/server/web/spec-extension/unstable-no-store'
+
+  
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"default"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 900 seconds (15 minutes)
+     *   expire:     never
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 15 minutes, start revalidating new values in the background.
+     * It lives for the maximum age of the server cache. If this entry has no traffic for a while, it may serve an old value the next request.
+     */
+    export function cacheLife(profile: "default"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"seconds"` profile.
+     * ```
+     *   stale:      30 seconds
+     *   revalidate: 1 seconds
+     *   expire:     60 seconds (1 minute)
+     * ```
+     * 
+     * This cache may be stale on clients for 30 seconds before checking with the server.
+     * If the server receives a new request after 1 seconds, start revalidating new values in the background.
+     * If this entry has no traffic for 1 minute it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "seconds"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"minutes"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 60 seconds (1 minute)
+     *   expire:     3600 seconds (1 hour)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 minute, start revalidating new values in the background.
+     * If this entry has no traffic for 1 hour it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "minutes"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"hours"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 3600 seconds (1 hour)
+     *   expire:     86400 seconds (1 day)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 hour, start revalidating new values in the background.
+     * If this entry has no traffic for 1 day it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "hours"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"days"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 86400 seconds (1 day)
+     *   expire:     604800 seconds (1 week)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 day, start revalidating new values in the background.
+     * If this entry has no traffic for 1 week it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "days"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"weeks"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 604800 seconds (1 week)
+     *   expire:     2592000 seconds (1 month)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 week, start revalidating new values in the background.
+     * If this entry has no traffic for 1 month it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "weeks"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"max"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 2592000 seconds (1 month)
+     *   expire:     31536000 seconds (365 days)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 month, start revalidating new values in the background.
+     * If this entry has no traffic for 365 days it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "max"): void
+    
+    /**
+     * Cache this `"use cache"` using a custom timespan.
+     * ```
+     *   stale: ... // seconds
+     *   revalidate: ... // seconds
+     *   expire: ... // seconds
+     * ```
+     *
+     * This is similar to Cache-Control: max-age=`stale`,s-max-age=`revalidate`,stale-while-revalidate=`expire-revalidate`
+     *
+     * If a value is left out, the lowest of other cacheLife() calls or the default, is used instead.
+     */
+    export function cacheLife(profile: {
+      /**
+       * This cache may be stale on clients for ... seconds before checking with the server.
+       */
+      stale?: number,
+      /**
+       * If the server receives a new request after ... seconds, start revalidating new values in the background.
+       */
+      revalidate?: number,
+      /**
+       * If this entry has no traffic for ... seconds it will expire. The next request will recompute it.
+       */
+      expire?: number
+    }): void
+  
+
+  import { cacheTag } from 'next/dist/server/use-cache/cache-tag'
+  export { cacheTag }
+
+  export const unstable_cacheTag: typeof cacheTag
+  export const unstable_cacheLife: typeof cacheLife
+}
+
+
+[FILE_END: .next\dev\types\cache-life.d.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\dev\types\routes.d.ts
+METADATA: Size=1425 bytes | Last_Modified=2025-12-29 14:45:25.352675
+================================================================================
+// This file is generated automatically by Next.js
+// Do not edit this file manually
+
+type AppRoutes = "/" | "/editor"
+type PageRoutes = never
+type LayoutRoutes = "/"
+type RedirectRoutes = never
+type RewriteRoutes = never
+type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes
+
+
+interface ParamMap {
+  "/": {}
+  "/editor": {}
+}
+
+
+export type ParamsOf<Route extends Routes> = ParamMap[Route]
+
+interface LayoutSlotMap {
+  "/": never
+}
+
+
+export type { AppRoutes, PageRoutes, LayoutRoutes, RedirectRoutes, RewriteRoutes, ParamMap }
+
+declare global {
+  /**
+   * Props for Next.js App Router page components
+   * @example
+   * ```tsx
+   * export default function Page(props: PageProps<'/blog/[slug]'>) {
+   *   const { slug } = await props.params
+   *   return <div>Blog post: {slug}</div>
+   * }
+   * ```
+   */
+  interface PageProps<AppRoute extends AppRoutes> {
+    params: Promise<ParamMap[AppRoute]>
+    searchParams: Promise<Record<string, string | string[] | undefined>>
+  }
+
+  /**
+   * Props for Next.js App Router layout components
+   * @example
+   * ```tsx
+   * export default function Layout(props: LayoutProps<'/dashboard'>) {
+   *   return <div>{props.children}</div>
+   * }
+   * ```
+   */
+  type LayoutProps<LayoutRoute extends LayoutRoutes> = {
+    params: Promise<ParamMap[LayoutRoute]>
+    children: React.ReactNode
+  } & {
+    [K in LayoutSlotMap[LayoutRoute]]: React.ReactNode
+  }
+}
+
+
+[FILE_END: .next\dev\types\routes.d.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\dev\types\validator.ts
+METADATA: Size=2408 bytes | Last_Modified=2025-12-29 14:45:25.352675
+================================================================================
+// This file is generated automatically by Next.js
+// Do not edit this file manually
+// This file validates that all pages and layouts export the correct types
+
+import type { AppRoutes, LayoutRoutes, ParamMap } from "./routes.js"
+import type { ResolvingMetadata, ResolvingViewport } from "next/types.js"
+
+type AppPageConfig<Route extends AppRoutes = AppRoutes> = {
+  default: React.ComponentType<{ params: Promise<ParamMap[Route]> } & any> | ((props: { params: Promise<ParamMap[Route]> } & any) => React.ReactNode | Promise<React.ReactNode> | never | void | Promise<void>)
+  generateStaticParams?: (props: { params: ParamMap[Route] }) => Promise<any[]> | any[]
+  generateMetadata?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingMetadata
+  ) => Promise<any> | any
+  generateViewport?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingViewport
+  ) => Promise<any> | any
+  metadata?: any
+  viewport?: any
+}
+
+type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
+  default: React.ComponentType<LayoutProps<Route>> | ((props: LayoutProps<Route>) => React.ReactNode | Promise<React.ReactNode> | never | void | Promise<void>)
+  generateStaticParams?: (props: { params: ParamMap[Route] }) => Promise<any[]> | any[]
+  generateMetadata?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingMetadata
+  ) => Promise<any> | any
+  generateViewport?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingViewport
+  ) => Promise<any> | any
+  metadata?: any
+  viewport?: any
+}
+
+
+// Validate ../../../src/app/editor/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/editor">> = Specific
+  const handler = {} as typeof import("../../../src/app/editor/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/">> = Specific
+  const handler = {} as typeof import("../../../src/app/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+
+
+
+
+
+
+// Validate ../../../src/app/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/">> = Specific
+  const handler = {} as typeof import("../../../src/app/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+
+[FILE_END: .next\dev\types\validator.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\types\routes.d.ts
+METADATA: Size=1425 bytes | Last_Modified=2025-12-29 14:45:07.324193
+================================================================================
+// This file is generated automatically by Next.js
+// Do not edit this file manually
+
+type AppRoutes = "/" | "/editor"
+type PageRoutes = never
+type LayoutRoutes = "/"
+type RedirectRoutes = never
+type RewriteRoutes = never
+type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes
+
+
+interface ParamMap {
+  "/": {}
+  "/editor": {}
+}
+
+
+export type ParamsOf<Route extends Routes> = ParamMap[Route]
+
+interface LayoutSlotMap {
+  "/": never
+}
+
+
+export type { AppRoutes, PageRoutes, LayoutRoutes, RedirectRoutes, RewriteRoutes, ParamMap }
+
+declare global {
+  /**
+   * Props for Next.js App Router page components
+   * @example
+   * ```tsx
+   * export default function Page(props: PageProps<'/blog/[slug]'>) {
+   *   const { slug } = await props.params
+   *   return <div>Blog post: {slug}</div>
+   * }
+   * ```
+   */
+  interface PageProps<AppRoute extends AppRoutes> {
+    params: Promise<ParamMap[AppRoute]>
+    searchParams: Promise<Record<string, string | string[] | undefined>>
+  }
+
+  /**
+   * Props for Next.js App Router layout components
+   * @example
+   * ```tsx
+   * export default function Layout(props: LayoutProps<'/dashboard'>) {
+   *   return <div>{props.children}</div>
+   * }
+   * ```
+   */
+  type LayoutProps<LayoutRoute extends LayoutRoutes> = {
+    params: Promise<ParamMap[LayoutRoute]>
+    children: React.ReactNode
+  } & {
+    [K in LayoutSlotMap[LayoutRoute]]: React.ReactNode
+  }
+}
+
+
+[FILE_END: .next\types\routes.d.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\types\validator.ts
+METADATA: Size=2390 bytes | Last_Modified=2025-12-29 14:45:07.326002
+================================================================================
+// This file is generated automatically by Next.js
+// Do not edit this file manually
+// This file validates that all pages and layouts export the correct types
+
+import type { AppRoutes, LayoutRoutes, ParamMap } from "./routes.js"
+import type { ResolvingMetadata, ResolvingViewport } from "next/types.js"
+
+type AppPageConfig<Route extends AppRoutes = AppRoutes> = {
+  default: React.ComponentType<{ params: Promise<ParamMap[Route]> } & any> | ((props: { params: Promise<ParamMap[Route]> } & any) => React.ReactNode | Promise<React.ReactNode> | never | void | Promise<void>)
+  generateStaticParams?: (props: { params: ParamMap[Route] }) => Promise<any[]> | any[]
+  generateMetadata?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingMetadata
+  ) => Promise<any> | any
+  generateViewport?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingViewport
+  ) => Promise<any> | any
+  metadata?: any
+  viewport?: any
+}
+
+type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
+  default: React.ComponentType<LayoutProps<Route>> | ((props: LayoutProps<Route>) => React.ReactNode | Promise<React.ReactNode> | never | void | Promise<void>)
+  generateStaticParams?: (props: { params: ParamMap[Route] }) => Promise<any[]> | any[]
+  generateMetadata?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingMetadata
+  ) => Promise<any> | any
+  generateViewport?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingViewport
+  ) => Promise<any> | any
+  metadata?: any
+  viewport?: any
+}
+
+
+// Validate ../../src/app/editor/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/editor">> = Specific
+  const handler = {} as typeof import("../../src/app/editor/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/">> = Specific
+  const handler = {} as typeof import("../../src/app/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+
+
+
+
+
+
+// Validate ../../src/app/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/">> = Specific
+  const handler = {} as typeof import("../../src/app/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+
+[FILE_END: .next\types\validator.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: next-env.d.ts
+METADATA: Size=257 bytes | Last_Modified=2025-12-29 14:45:25.305273
+================================================================================
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
+import "./.next/dev/types/routes.d.ts";
+
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
+
+
+[FILE_END: next-env.d.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: next.config.ts
+METADATA: Size=333 bytes | Last_Modified=2025-12-28 03:45:57.366375
+================================================================================
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* Note: The 'eslint' key is removed because it is no longer supported 
+    in next.config.ts for this version. If you need to ignore lint errors 
+    during build, use the command 'next build --no-lint' instead.
+  */
+};
+
+export default nextConfig;
+
+[FILE_END: next.config.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\ai\detection.ts
+METADATA: Size=6454 bytes | Last_Modified=2025-12-29 05:21:07.087265
+================================================================================
+// @ts-expect-error - onnxruntime-web types not available
+import * as ort from 'onnxruntime-web'
+
+interface ObjectDetectionResult {
+  id: string
+  boundingBox: { x: number; y: number; width: number; height: number }
+  confidence: number
+  label: string
+  mask?: ImageData
+}
+
+interface DetectionModel {
+  session: ort.InferenceSession
+  inputName: string
+  outputNames: string[]
+}
+
+class AILayerDetector {
+  private model: DetectionModel | null = null
+  private isInitialized = false
+
+  async initialize(): Promise<void> {
+    if (this.isInitialized) return
+
+    try {
+      // Load U2Net model for object detection and segmentation
+      const modelUrl = '/models/u2net.onnx'
+      const session = await ort.InferenceSession.create(modelUrl)
+
+      this.model = {
+        session,
+        inputName: session.inputNames[0],
+        outputNames: session.outputNames
+      }
+
+      this.isInitialized = true
+    } catch (error) {
+      console.error('Failed to initialize AI detection model:', error)
+      throw new Error('AI model initialization failed')
+    }
+  }
+
+  async detectObjects(canvas: HTMLCanvasElement): Promise<ObjectDetectionResult[]> {
+    if (!this.model || !this.isInitialized) {
+      await this.initialize()
+    }
+
+    const inputTensor = this.preprocessImage(canvas)
+    const outputs = await this.model!.session.run({ [this.model!.inputName]: inputTensor })
+
+    return this.postprocessOutputs(outputs, canvas.width, canvas.height)
+  }
+
+  private preprocessImage(canvas: HTMLCanvasElement): ort.Tensor {
+    // Resize and normalize image for model input
+    const targetSize = 320
+    const ctx = document.createElement('canvas').getContext('2d')!
+    ctx.canvas.width = targetSize
+    ctx.canvas.height = targetSize
+
+    // Draw canvas to target size
+    ctx.drawImage(canvas, 0, 0, targetSize, targetSize)
+
+    // Get image data
+    const imageData = ctx.getImageData(0, 0, targetSize, targetSize)
+    const data = imageData.data
+
+    // Convert to float32 array and normalize
+    const floatData = new Float32Array(targetSize * targetSize * 3)
+    let idx = 0
+    for (let i = 0; i < data.length; i += 4) {
+      // Convert RGB and normalize to [0, 1]
+      floatData[idx++] = data[i] / 255.0     // R
+      floatData[idx++] = data[i + 1] / 255.0 // G
+      floatData[idx++] = data[i + 2] / 255.0 // B
+    }
+
+    // Create tensor with shape [1, 3, 320, 320]
+    return new ort.Tensor('float32', floatData, [1, 3, targetSize, targetSize])
+  }
+
+  private postprocessOutputs(outputs: Record<string, ort.Tensor>, originalWidth: number, originalHeight: number): ObjectDetectionResult[] {
+    // U2Net outputs a mask, we need to process it to find objects
+    const maskOutput = outputs[this.model!.outputNames[0]]
+    const maskData = maskOutput.data as Float32Array
+
+    // Find connected components in the mask
+    const objects = this.findObjectsInMask(maskData, originalWidth, originalHeight)
+
+    return objects.map((obj, index) => ({
+      id: `object_${index}`,
+      boundingBox: obj.bbox,
+      confidence: obj.confidence,
+      label: 'detected_object',
+      mask: obj.mask
+    }))
+  }
+
+  private findObjectsInMask(maskData: Float32Array, width: number, height: number): Array<{
+    bbox: { x: number; y: number; width: number; height: number }
+    confidence: number
+    mask: ImageData
+  }> {
+    // Simple connected component analysis
+    const threshold = 0.5
+    const visited = new Uint8Array(maskData.length)
+    const objects: Array<{
+      bbox: { x: number; y: number; width: number; height: number }
+      confidence: number
+      mask: ImageData
+    }> = []
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const idx = y * width + x
+        const pixelValue = maskData[idx]
+
+        if (pixelValue > threshold && !visited[idx]) {
+          const component = this.findConnectedComponent(maskData, visited, x, y, width, height, threshold)
+          if (component.pixels.length > 100) { // Filter out small noise
+            objects.push({
+              bbox: component.bbox,
+              confidence: component.avgValue,
+              mask: this.createMaskFromComponent(component, width, height)
+            })
+          }
+        }
+      }
+    }
+
+    return objects
+  }
+
+  private findConnectedComponent(
+    maskData: Float32Array,
+    visited: Uint8Array,
+    startX: number,
+    startY: number,
+    width: number,
+    height: number,
+    threshold: number
+  ): {
+    pixels: Array<{ x: number, y: number, value: number }>
+    bbox: { x: number; y: number; width: number; height: number }
+    avgValue: number
+  } {
+    const pixels: Array<{ x: number, y: number, value: number }> = []
+    const queue: Array<{ x: number, y: number }> = [{ x: startX, y: startY }]
+    let minX = startX, maxX = startX, minY = startY, maxY = startY
+    let totalValue = 0
+
+    while (queue.length > 0) {
+      const { x, y } = queue.shift()!
+      const idx = y * width + x
+
+      if (x < 0 || x >= width || y < 0 || y >= height || visited[idx] || maskData[idx] <= threshold) {
+        continue
+      }
+
+      visited[idx] = 1
+      const value = maskData[idx]
+      pixels.push({ x, y, value })
+      totalValue += value
+
+      minX = Math.min(minX, x)
+      maxX = Math.max(maxX, x)
+      minY = Math.min(minY, y)
+      maxY = Math.max(maxY, y)
+
+      // Add neighbors
+      queue.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 })
+    }
+
+    return {
+      pixels,
+      bbox: {
+        x: minX,
+        y: minY,
+        width: maxX - minX + 1,
+        height: maxY - minY + 1
+      },
+      avgValue: totalValue / pixels.length
+    }
+  }
+
+  private createMaskFromComponent(component: {
+    pixels: Array<{ x: number, y: number, value: number }>
+  }, width: number, height: number): ImageData {
+    const mask = new ImageData(width, height)
+    const data = mask.data
+
+    component.pixels.forEach(({ x, y }: { x: number, y: number }) => {
+      const idx = (y * width + x) * 4
+      data[idx] = 255     // R
+      data[idx + 1] = 255 // G
+      data[idx + 2] = 255 // B
+      data[idx + 3] = 255 // A
+    })
+
+    return mask
+  }
+}
+
+// Singleton instance
+export const aiDetector = new AILayerDetector()
+
+// Export for direct use
+export default AILayerDetector
+
+[FILE_END: src\lib\ai\detection.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\collaboration\yjs.ts
+METADATA: Size=3072 bytes | Last_Modified=2025-12-29 05:21:08.700537
+================================================================================
+import * as Y from 'yjs'
+import { WebrtcProvider } from 'y-webrtc'
+import { fabric } from 'fabric'
+
+interface Collaborator {
+  id: string
+  name: string
+  color: string
+  cursor: { x: number; y: number }
+}
+
+interface UserState {
+  user?: {
+    id?: string
+    name: string
+    color: string
+  }
+  cursor?: { x: number; y: number }
+}
+
+interface FabricMouseEvent {
+  pointer?: { x: number; y: number }
+}
+
+interface CollaborationState {
+  ydoc: Y.Doc
+  provider: WebrtcProvider
+  awareness: WebrtcProvider['awareness']
+  collaborators: Collaborator[]
+}
+
+let collaborationState: CollaborationState | null = null
+
+export function initCollaboration(canvas: fabric.Canvas, roomId: string = 'default-room') {
+  if (collaborationState) {
+    return collaborationState
+  }
+
+  const ydoc = new Y.Doc()
+  const provider = new WebrtcProvider(roomId, ydoc)
+  const awareness = provider.awareness
+
+  // Set local user info
+  awareness.setLocalStateField('user', {
+    name: `User ${Math.floor(Math.random() * 1000)}`,
+    color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`
+  })
+
+  // Handle awareness changes
+  awareness.on('change', () => {
+    const states = awareness.getStates()
+
+    // Update collaborators list
+    const collaborators: Collaborator[] = Array.from(states.values())
+      .filter((state: UserState) => state.user && state.cursor)
+      .map((state: UserState) => ({
+        id: state.user!.id || state.user!.name,
+        name: state.user!.name,
+        color: state.user!.color,
+        cursor: state.cursor!
+      }))
+
+    // Update canvas cursors
+    updateCollaboratorCursors(canvas, collaborators)
+  })
+
+  // Handle canvas changes
+  canvas.on('mouse:move', (e: FabricMouseEvent) => {
+    if (e.pointer) {
+      awareness.setLocalStateField('cursor', {
+        x: e.pointer.x,
+        y: e.pointer.y
+      })
+    }
+  })
+
+  collaborationState = {
+    ydoc,
+    provider,
+    awareness,
+    collaborators: []
+  }
+
+  return collaborationState
+}
+
+function updateCollaboratorCursors(canvas: fabric.Canvas, collaborators: Collaborator[]) {
+  // Remove old cursor indicators
+  canvas.getObjects().forEach((obj) => {
+    if ((obj as { name?: string }).name === 'collaborator-cursor') {
+      canvas.remove(obj)
+    }
+  })
+
+  // Add new cursor indicators
+  collaborators.forEach(collaborator => {
+    if (collaborator.cursor) {
+      const cursor = new fabric.Circle({
+        radius: 4,
+        fill: collaborator.color,
+        left: collaborator.cursor.x,
+        top: collaborator.cursor.y,
+        selectable: false,
+        evented: false,
+        name: 'collaborator-cursor'
+      })
+
+      canvas.add(cursor)
+    }
+  })
+
+  canvas.renderAll()
+}
+
+export function destroyCollaboration() {
+  if (collaborationState) {
+    collaborationState.provider.destroy()
+    collaborationState.ydoc.destroy()
+    collaborationState = null
+  }
+}
+
+export function getCollaborationState(): CollaborationState | null {
+  return collaborationState
+}
+
+
+[FILE_END: src\lib\collaboration\yjs.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\performance-benchmark.ts
+METADATA: Size=13128 bytes | Last_Modified=2025-12-29 05:29:45.134737
+================================================================================
+import { fabric } from 'fabric'
+
+interface BenchmarkResult {
+    testName: string
+    duration: number
+    memoryUsage?: number
+    objectCount?: number
+    fps?: number
+}
+
+interface BenchmarkSuite {
+    name: string
+    tests: BenchmarkTest[]
+}
+
+interface BenchmarkTest {
+    name: string
+    setup: () => void | Promise<void>
+    run: () => void | Promise<void>
+    cleanup: () => void | Promise<void>
+    iterations?: number
+}
+
+export class PerformanceBenchmark {
+    private static instance: PerformanceBenchmark
+    private canvas: fabric.Canvas | null = null
+    private results: BenchmarkResult[] = []
+
+    static getInstance(): PerformanceBenchmark {
+        if (!PerformanceBenchmark.instance) {
+            PerformanceBenchmark.instance = new PerformanceBenchmark()
+        }
+        return PerformanceBenchmark.instance
+    }
+
+    setCanvas(canvas: fabric.Canvas): void {
+        this.canvas = canvas
+    }
+
+    async runBenchmark(testName: string, testFn: () => void | Promise<void>): Promise<BenchmarkResult> {
+        const startTime = performance.now()
+        let memoryBefore = 0
+        let memoryAfter = 0
+
+        // Measure memory before (if available)
+        // Check for memory API availability
+        if ((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory) {
+            memoryBefore = (performance as unknown as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize
+        }
+
+        try {
+            await testFn()
+        } catch (error) {
+            console.error(`Benchmark ${testName} failed:`, error)
+        }
+
+        const duration = performance.now() - startTime
+
+        // Measure memory after
+        if ((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory) {
+            memoryAfter = (performance as unknown as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize
+        }
+
+        const result: BenchmarkResult = {
+            testName,
+            duration,
+            memoryUsage: memoryAfter - memoryBefore,
+            objectCount: this.canvas?.getObjects().length
+        }
+
+        this.results.push(result)
+        return result
+    }
+
+    async runSuite(suite: BenchmarkSuite): Promise<BenchmarkResult[]> {
+        console.log(`Running benchmark suite: ${suite.name}`)
+
+        const suiteResults: BenchmarkResult[] = []
+
+        for (const test of suite.tests) {
+            console.log(`Running test: ${test.name}`)
+
+            // Setup
+            await test.setup()
+
+            // Run test multiple times if specified
+            const iterations = test.iterations || 1
+            let totalDuration = 0
+
+            for (let i = 0; i < iterations; i++) {
+                const result = await this.runBenchmark(`${test.name}-${i + 1}`, test.run)
+                totalDuration += result.duration
+            }
+
+            // Cleanup
+            await test.cleanup()
+
+            // Calculate average
+            const avgDuration = totalDuration / iterations
+
+            const result: BenchmarkResult = {
+                testName: test.name,
+                duration: avgDuration,
+                objectCount: this.canvas?.getObjects().length
+            }
+
+            suiteResults.push(result)
+            console.log(`${test.name}: ${avgDuration.toFixed(2)}ms average`)
+        }
+
+        return suiteResults
+    }
+
+    getResults(): BenchmarkResult[] {
+        return [...this.results]
+    }
+
+    clearResults(): void {
+        this.results = []
+    }
+
+    generateReport(): string {
+        const results = this.getResults()
+        let report = '\n=== Performance Benchmark Report ===\n\n'
+
+        results.forEach(result => {
+            report += `${result.testName}:\n`
+            report += `  Duration: ${result.duration.toFixed(2)}ms\n`
+            if (result.memoryUsage) {
+                report += `  Memory Usage: ${(result.memoryUsage / 1024 / 1024).toFixed(2)}MB\n`
+            }
+            if (result.objectCount) {
+                report += `  Object Count: ${result.objectCount}\n`
+            }
+            report += '\n'
+        })
+
+        // Performance summary
+        const avgDuration = results.reduce((sum, r) => sum + r.duration, 0) / results.length
+        report += `Average Test Duration: ${avgDuration.toFixed(2)}ms\n`
+
+        return report
+    }
+
+    // Pre-defined benchmark suites
+    static createLayerBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Layer Performance Benchmark',
+            tests: [
+                {
+                    name: 'Add 100 layers',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 100 rectangles
+                        for (let i = 0; i < 100; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                },
+                {
+                    name: 'Select and modify 50 layers',
+                    setup: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 50 rectangles for testing
+                        for (let i = 0; i < 50; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+                    },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        const objects = canvas.getObjects()
+
+                        // Select and modify first 50 objects
+                        for (let i = 0; i < Math.min(50, objects.length); i++) {
+                            const obj = objects[i]
+                            canvas.setActiveObject(obj)
+
+                            // Modify properties
+                            obj.set({
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                angle: Math.random() * 360
+                            })
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+
+    static createRenderingBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Rendering Performance Benchmark',
+            tests: [
+                {
+                    name: 'Render 200 objects',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 200 objects
+                        for (let i = 0; i < 200; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 20,
+                                height: 20
+                            })
+                            canvas.add(rect)
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 5
+                },
+                {
+                    name: 'Pan viewport with 100 objects',
+                    setup: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 100 objects
+                        for (let i = 0; i < 100; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 2000, // Spread out
+                                top: Math.random() * 2000,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+                    },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Simulate panning
+                        for (let i = 0; i < 10; i++) {
+                            canvas.absolutePan({ x: i * 10, y: i * 10 })
+                            canvas.renderAll()
+                        }
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                        canvas.setViewportTransform([1, 0, 0, 1, 0, 0]) // Reset viewport
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+
+    static createMemoryBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Memory Management Benchmark',
+            tests: [
+                {
+                    name: 'Image loading and caching',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Load multiple images
+                        const imagePromises = []
+                        for (let i = 0; i < 10; i++) {
+                            const img = new Image()
+                            img.src = `https://picsum.photos/200/200?random=${i}`
+
+                            imagePromises.push(new Promise<void>((resolve) => {
+                                img.onload = () => {
+                                    const fabricImg = new fabric.Image(img, {
+                                        left: i * 50,
+                                        top: i * 50
+                                    })
+                                    canvas.add(fabricImg)
+                                    resolve()
+                                }
+                            }))
+                        }
+
+                        await Promise.all(imagePromises)
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+}
+
+// Export singleton instance
+export const benchmark = PerformanceBenchmark.getInstance()
+
+[FILE_END: src\lib\performance-benchmark.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\performance.ts
+METADATA: Size=10865 bytes | Last_Modified=2025-12-29 12:46:16.741235
+================================================================================
+import { throttle } from './utils'
+import { fabric } from 'fabric'
+
+type PerfGlobal = typeof globalThis & { [key: string]: number };
+
+// Performance monitoring utilities
+export class PerformanceMonitor {
+    private static instance: PerformanceMonitor
+    private measurements: Map<string, number[]> = new Map()
+    private isEnabled: boolean = process.env.NODE_ENV === 'development'
+
+    static getInstance(): PerformanceMonitor {
+        if (!PerformanceMonitor.instance) {
+            PerformanceMonitor.instance = new PerformanceMonitor()
+        }
+        return PerformanceMonitor.instance
+    }
+
+    startTimer(label: string): void {
+        if (!this.isEnabled) return
+            ; (globalThis as PerfGlobal)[`__perf_${label}`] = performance.now()
+    }
+
+    endTimer(label: string): number {
+        if (!this.isEnabled) return 0
+        const startTime = (globalThis as PerfGlobal)[`__perf_${label}`]
+        if (!startTime) return 0
+
+        const duration = performance.now() - startTime
+        this.recordMeasurement(label, duration)
+        return duration
+    }
+
+    private recordMeasurement(label: string, duration: number): void {
+        if (!this.measurements.has(label)) {
+            this.measurements.set(label, [])
+        }
+        const measurements = this.measurements.get(label)!
+        measurements.push(duration)
+
+        // Keep only last 100 measurements
+        if (measurements.length > 100) {
+            measurements.shift()
+        }
+    }
+
+    getAverageTime(label: string): number {
+        const measurements = this.measurements.get(label)
+        if (!measurements || measurements.length === 0) return 0
+
+        return measurements.reduce((sum, time) => sum + time, 0) / measurements.length
+    }
+
+    getStats(): Record<string, { avg: number; min: number; max: number }> {
+        const stats: Record<string, { avg: number; min: number; max: number }> = {}
+
+        this.measurements.forEach((measurements, label) => {
+            const avg = this.getAverageTime(label)
+            const min = Math.min(...measurements)
+            const max = Math.max(...measurements)
+
+            stats[label] = { avg, min, max }
+        })
+
+        return stats
+    }
+
+    clear(): void {
+        this.measurements.clear()
+    }
+}
+
+// Extended Fabric Object interface for performance optimization
+interface PerformanceFabricObject extends fabric.Object {
+    id?: string
+    uuid?: string
+    optimizeCaching?: boolean
+    objectCaching?: boolean
+}
+
+// Canvas performance utilities
+export class CanvasPerformanceOptimizer {
+    private static instance: CanvasPerformanceOptimizer
+    private canvas: fabric.Canvas | null = null
+    private isOptimized: boolean = false
+    private objectCache: Map<string, fabric.Object> = new Map()
+    private visibleObjects: Set<string> = new Set()
+
+    static getInstance(): CanvasPerformanceOptimizer {
+        if (!CanvasPerformanceOptimizer.instance) {
+            CanvasPerformanceOptimizer.instance = new CanvasPerformanceOptimizer()
+        }
+        return CanvasPerformanceOptimizer.instance
+    }
+
+    setCanvas(canvas: fabric.Canvas): void {
+        this.canvas = canvas
+        this.setupOptimizations()
+    }
+
+    private setupOptimizations(): void {
+        if (!this.canvas || this.isOptimized) return
+
+        // Disable unnecessary features for performance
+        this.canvas.skipOffscreen = true
+        this.canvas.enableRetinaScaling = false
+        this.canvas.preserveObjectStacking = true
+
+        // Optimize rendering
+        this.canvas.renderOnAddRemove = false
+        this.canvas.selection = false
+
+        // Setup object culling
+        this.setupObjectCulling()
+
+        this.isOptimized = true
+    }
+
+    private setupObjectCulling(): void {
+        if (!this.canvas) return
+
+        // Throttle viewport change detection
+        const handleViewportChange = throttle(() => {
+            this.updateVisibleObjects()
+        }, 16) // ~60fps
+
+        this.canvas.on('viewport:changed', handleViewportChange)
+        this.canvas.on('object:added', handleViewportChange)
+        this.canvas.on('object:removed', handleViewportChange)
+    }
+
+    private updateVisibleObjects(): void {
+        if (!this.canvas) return
+
+        const viewport = this.canvas.viewportTransform
+        if (!viewport) return
+
+        const visibleObjects = new Set<string>()
+        const objects = this.canvas.getObjects()
+
+        for (const obj of objects) {
+            if (this.isObjectVisible(obj)) {
+                const id = (obj as PerformanceFabricObject).id || ''
+                visibleObjects.add(id)
+                this.objectCache.set(id, obj)
+            }
+        }
+
+        // Hide objects that are no longer visible
+        for (const [id, cachedObj] of this.objectCache) {
+            if (!visibleObjects.has(id)) {
+                if (this.canvas) {
+                    this.canvas.remove(cachedObj);
+                }
+                if (typeof (cachedObj as unknown as { dispose: () => void }).dispose === 'function') {
+                    (cachedObj as unknown as { dispose: () => void }).dispose();
+                }
+                this.objectCache.delete(id);
+            }
+        }
+
+        // Show objects that are now visible
+        for (const obj of objects) {
+            const id = (obj as PerformanceFabricObject).id || ''
+            if (visibleObjects.has(id) && !obj.visible) {
+                obj.visible = true
+            }
+        }
+
+        this.visibleObjects = visibleObjects
+    }
+
+    private isObjectVisible(obj: fabric.Object): boolean {
+        if (!this.canvas) return false
+
+        const viewport = this.canvas.viewportTransform
+        if (!viewport) return true
+
+        // Get object bounding box in canvas coordinates
+        const bbox = obj.getBoundingRect()
+
+        // Get viewport bounds
+        const viewportWidth = this.canvas.getWidth()
+        const viewportHeight = this.canvas.getHeight()
+
+        // Simple culling: check if object is outside viewport
+        const isOutsideLeft = bbox.left > viewportWidth
+        const isOutsideRight = bbox.left + bbox.width < 0
+        const isOutsideTop = bbox.top > viewportHeight
+        const isOutsideBottom = bbox.top + bbox.height < 0
+
+        return !(isOutsideLeft || isOutsideRight || isOutsideTop || isOutsideBottom)
+    }
+
+    optimizeImageLoading(): void {
+        if (!this.canvas) return
+
+        // Set image crossOrigin to anonymous for better caching
+        fabric.Image.prototype.crossOrigin = 'anonymous'
+
+        // Optimize image objects
+        this.canvas.getObjects('image').forEach((obj) => {
+            const imageObj = obj as fabric.Image & { optimizeCaching?: boolean; objectCaching?: boolean }
+            imageObj.optimizeCaching = true
+            imageObj.objectCaching = true
+        })
+    }
+
+    batchRender(objects: fabric.Object[]): void {
+        if (!this.canvas) return
+
+        this.canvas.discardActiveObject()
+        this.canvas.renderOnAddRemove = false
+
+        objects.forEach(obj => {
+            this.canvas?.add(obj)
+        })
+
+        this.canvas.renderOnAddRemove = true
+        this.canvas.requestRenderAll()
+    }
+
+    clearCache(): void {
+        this.objectCache.clear()
+        this.visibleObjects.clear()
+    }
+
+    destroy(): void {
+        if (this.canvas) {
+            this.canvas.off('viewport:changed')
+            this.canvas.off('object:added')
+            this.canvas.off('object:removed')
+        }
+        this.clearCache()
+        this.isOptimized = false
+    }
+}
+
+// Image loading optimization
+export class ImageLoader {
+    private static cache: Map<string, HTMLImageElement> = new Map()
+    private static loadingPromises: Map<string, Promise<HTMLImageElement>> = new Map()
+
+    static async loadImage(src: string): Promise<HTMLImageElement> {
+        // Return cached image if available
+        if (this.cache.has(src)) {
+            return this.cache.get(src)!
+        }
+
+        // Return existing promise if image is being loaded
+        if (this.loadingPromises.has(src)) {
+            return this.loadingPromises.get(src)!
+        }
+
+        // Create new loading promise
+        const promise = new Promise<HTMLImageElement>((resolve, reject) => {
+            const img = new Image()
+            img.crossOrigin = 'anonymous'
+
+            img.onload = () => {
+                this.cache.set(src, img)
+                this.loadingPromises.delete(src)
+                resolve(img)
+            }
+
+            img.onerror = () => {
+                this.loadingPromises.delete(src)
+                reject(new Error(`Failed to load image: ${src}`))
+            }
+
+            img.src = src
+        })
+
+        this.loadingPromises.set(src, promise)
+        return promise
+    }
+
+    static clearCache(): void {
+        this.cache.clear()
+        this.loadingPromises.clear()
+    }
+
+    static getCacheSize(): number {
+        return this.cache.size
+    }
+}
+
+// Memory management utilities
+export class MemoryManager {
+    private static instance: MemoryManager
+    private cleanupInterval: NodeJS.Timeout | null = null
+    private maxCacheSize: number = 50 // Maximum number of cached images
+
+    static getInstance(): MemoryManager {
+        if (!MemoryManager.instance) {
+            MemoryManager.instance = new MemoryManager()
+        }
+        return MemoryManager.instance
+    }
+
+    startCleanup(): void {
+        if (this.cleanupInterval) return
+
+        this.cleanupInterval = setInterval(() => {
+            this.performCleanup()
+        }, 30000) // Cleanup every 30 seconds
+    }
+
+    stopCleanup(): void {
+        if (this.cleanupInterval) {
+            clearInterval(this.cleanupInterval)
+            this.cleanupInterval = null
+        }
+    }
+
+    private performCleanup(): void {
+        const currentCacheSize = ImageLoader.getCacheSize()
+
+        if (currentCacheSize > this.maxCacheSize) {
+            // Clear oldest entries
+            ImageLoader.clearCache()
+        }
+
+        // Force garbage collection if available
+        if (globalThis.gc) {
+            try {
+                globalThis.gc()
+            } catch {
+                // GC might not be available in all environments
+            }
+        }
+    }
+
+    destroy(): void {
+        this.stopCleanup()
+        ImageLoader.clearCache()
+    }
+}
+
+// Export singleton instances
+export const performanceMonitor = PerformanceMonitor.getInstance()
+export const canvasOptimizer = CanvasPerformanceOptimizer.getInstance()
+export const memoryManager = MemoryManager.getInstance()
+
+[FILE_END: src\lib\performance.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\store\canvasStore.ts
+METADATA: Size=9491 bytes | Last_Modified=2025-12-29 12:46:21.704267
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+import { removeBackground } from '@imgly/background-removal'
+
+// Layer types for Fabric.js objects
+export type LayerType = 'rect' | 'circle' | 'line' | 'text' | 'path' | 'image'
+
+export interface Layer {
+  id: string
+  name: string
+  type: LayerType
+  visible: boolean
+  locked?: boolean
+  opacity: number
+  // Optional properties for UI display
+  fill?: string
+  stroke?: string
+  strokeWidth?: number
+  width?: number
+  height?: number
+  radius?: number
+  x?: number
+  y?: number
+  rotation?: number
+  src?: string // For image layers
+}
+
+interface CanvasState {
+  // Canvas properties
+  width: number
+  height: number
+  backgroundColor: string
+
+  // Tools
+  currentTool: string
+  brushSize: number
+  brushColor: string
+  fillColor: string
+
+  // Layers
+  layers: Layer[]
+  selectedLayerId: string | null
+
+  // History
+  history: HistoryEntry[]
+  historyIndex: number
+
+    
+  // Actions
+  exportCanvas: (format: 'png' | 'jpeg' | 'svg') => void;
+  setLayers: (layers: Layer[]) => void;
+  addLayer: (layer: Partial<Layer>) => void;
+  updateLayer: (id: string, updates: Partial<Layer>) => void;
+  deleteLayer: (id: string) => void;
+  duplicateLayer: (layerId: string) => void;
+  moveLayer: (fromIndex: number, toIndex: number) => void;
+  mergeDown: (topLayerId: string, bottomLayerId: string) => void;
+  setSelectedLayerId: (id: string | null) => void;
+  setCurrentTool: (tool: string) => void;
+  setBrushSize: (size: number) => void;
+  setBrushColor: (color: string) => void;
+  setFillColor: (color: string) => void;
+  clearSelection: () => void;
+  undo: () => void;
+  redo: () => void;
+  removeLayerBackground: (layerId: string) => Promise<void>
+  addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => void
+}
+
+interface HistoryEntry {
+  action: 'add' | 'remove' | 'modify' | 'reorder'
+  layerBefore?: Layer | Layer[]
+  layerAfter?: Layer | Layer[]
+  timestamp: Date
+}
+
+// Helper to generate a unique name
+const generateLayerName = (baseName: string, layers: Layer[]) => {
+    const existingNames = new Set(layers.map(l => l.name));
+    let counter = (baseName.match(/\d+$/)?.[0] || 1) as number;
+    let name = `${baseName} ${counter}`;
+    while (existingNames.has(name)) {
+      counter++;
+      name = `${baseName.replace(/\s\d+$/, '')} ${counter}`;
+    }
+    return name;
+};
+
+
+export const useCanvasStore = create<CanvasState>()(
+  subscribeWithSelector((set, get) => ({
+    // Initial state
+    width: 800,
+    height: 600,
+    backgroundColor: '#ffffff',
+    currentTool: 'select',
+    brushSize: 5,
+    brushColor: '#000000',
+    fillColor: 'transparent',
+    layers: [],
+    selectedLayerId: null,
+    history: [],
+    historyIndex: -1,
+
+    // Internal helper for history
+    addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => {
+      const state = get()
+      const newHistory = state.history.slice(0, state.historyIndex + 1)
+      newHistory.push({ ...entry, timestamp: new Date() })
+      set({ history: newHistory, historyIndex: newHistory.length - 1 })
+    },
+
+    // Actions
+    exportCanvas: () => {
+      // This will be implemented in the CanvasBoard component
+      // as it needs access to the Fabric.js canvas instance.
+      console.warn('exportCanvas is not implemented yet. It should be triggered on the component level.');
+    },
+    setLayers: (layers) => set({ layers }),
+
+    addLayer: (layerData) => {
+      const { layers } = get();
+      const newLayer: Layer = {
+        id: Math.random().toString(36).substr(2, 9),
+        name: layerData.name || generateLayerName('Layer', layers),
+        type: 'rect',
+        visible: true,
+        opacity: 1,
+        x: 50,
+        y: 50,
+        width: 100,
+        height: 100,
+        fill: '#cccccc',
+        ...layerData,
+      }
+      set(state => ({ layers: [...state.layers, newLayer] }))
+      get().addHistory({ action: 'add', layerAfter: newLayer })
+      set({ selectedLayerId: newLayer.id });
+    },
+
+    updateLayer: (id, updates) => {
+      const layerBefore = get().layers.find(l => l.id === id)
+      if (!layerBefore) return
+
+      const layerAfter = { ...layerBefore, ...updates }
+      set(state => ({
+        layers: state.layers.map(l => l.id === id ? layerAfter : l)
+      }))
+
+      get().addHistory({ action: 'modify', layerBefore, layerAfter })
+    },
+
+    deleteLayer: (id) => {
+      const layerBefore = get().layers.find(l => l.id === id)
+      if (!layerBefore) return
+
+      set(state => ({
+        layers: state.layers.filter(layer => layer.id !== id),
+        selectedLayerId: get().selectedLayerId === id ? null : get().selectedLayerId
+      }))
+      get().addHistory({ action: 'remove', layerBefore })
+    },
+    
+    duplicateLayer: (layerId) => {
+        const { layers, addLayer } = get();
+        const originalLayer = layers.find(l => l.id === layerId);
+        if (!originalLayer) return;
+
+        const newLayerData = {
+            ...originalLayer,
+            id: undefined, // addLayer will create a new one
+            name: generateLayerName(`${originalLayer.name} Copy`, layers),
+            x: (originalLayer.x || 0) + 10,
+            y: (originalLayer.y || 0) + 10,
+        };
+        addLayer(newLayerData);
+    },
+
+    moveLayer: (fromIndex: number, toIndex: number) => {
+        set(state => {
+            const newLayers = [...state.layers];
+            const [movedLayer] = newLayers.splice(fromIndex, 1);
+            newLayers.splice(toIndex, 0, movedLayer);
+            return { layers: newLayers };
+        });
+        // Note: Adding history for reordering can be complex; skipping for now.
+    },
+
+    mergeDown: (topLayerId, bottomLayerId) => {
+        set(state => {
+            const topLayer = state.layers.find(l => l.id === topLayerId);
+            const bottomLayer = state.layers.find(l => l.id === bottomLayerId);
+
+            if (!topLayer || !bottomLayer) {
+                console.error("Could not find layers for merging.", { topLayerId, bottomLayerId });
+                return state;
+            }
+
+            const newLayers = state.layers
+                .map(l => {
+                    if (l.id === bottomLayerId) {
+                        // Merge specified properties from top layer into bottom layer
+                        return {
+                            ...l,
+                            type: topLayer.type,
+                            fill: topLayer.fill,
+                            stroke: topLayer.stroke,
+                        };
+                    }
+                    return l;
+                })
+                .filter(l => l.id !== topLayerId); // Remove top layer
+
+            console.log(`Merged layer ${topLayerId} into ${bottomLayerId}.`);
+
+            return { layers: newLayers, selectedLayerId: bottomLayerId };
+        });
+    },
+
+    setSelectedLayerId: (id) => set({ selectedLayerId: id }),
+
+    setCurrentTool: (tool) => set({ currentTool: tool }),
+
+    setBrushSize: (size) => set({ brushSize: size }),
+
+    setBrushColor: (color) => set({ brushColor: color }),
+
+    setFillColor: (color) => set({ fillColor: color }),
+
+    clearSelection: () => set({ selectedLayerId: null }),
+    
+    undo: () => {
+      const { history, historyIndex, layers } = get()
+      if (historyIndex < 0) return
+
+      const entry = history[historyIndex]
+      
+      switch (entry.action) {
+        case 'add':
+          set({ layers: layers.filter(l => l.id !== (entry.layerAfter as Layer)!.id) })
+          break;
+        case 'remove':
+          set({ layers: [...layers, entry.layerBefore as Layer] })
+          break;
+        case 'modify':
+          set({ layers: layers.map(l => l.id === (entry.layerBefore as Layer)!.id ? (entry.layerBefore as Layer) : l) })
+          break;
+      }
+      
+      set({ historyIndex: historyIndex - 1 })
+    },
+
+    redo: () => {
+      const { history, historyIndex, layers } = get()
+      if (historyIndex >= history.length - 1) return
+      
+      const newHistoryIndex = historyIndex + 1;
+      const entry = history[newHistoryIndex]
+      
+      switch (entry.action) {
+        case 'add':
+          set({ layers: [...layers, entry.layerAfter as Layer] })
+          break;
+        case 'remove':
+           set({ layers: layers.filter(l => l.id !== (entry.layerBefore as Layer)!.id) })
+          break;
+        case 'modify':
+          set({ layers: layers.map(l => l.id === (entry.layerAfter as Layer)!.id ? (entry.layerAfter as Layer) : l) })
+          break;
+      }
+      
+      set({ historyIndex: newHistoryIndex })
+    },
+
+    removeLayerBackground: async (layerId: string) => {
+      const { layers, updateLayer } = get()
+      const layer = layers.find(l => l.id === layerId)
+
+      if (!layer || layer.type !== 'image' || !layer.src) {
+        console.error("Background removal requires an image layer with a src.");
+        return;
+      }
+
+      try {
+        const blob = await (await fetch(layer.src)).blob()
+        const resultBlob = await removeBackground(blob)
+        const newSrc = URL.createObjectURL(resultBlob)
+        updateLayer(layerId, { src: newSrc })
+      } catch (error) {
+        console.error("Failed to remove background:", error)
+      }
+    },
+  }))
+)
+
+[FILE_END: src\lib\store\canvasStore.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\store\collaborationStore.ts
+METADATA: Size=2568 bytes | Last_Modified=2025-12-29 05:21:15.047659
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+
+interface Collaborator {
+  id: string
+  name: string
+  color: string
+  cursor: { x: number; y: number }
+}
+
+interface CollaborationState {
+  isCollaborating: boolean
+  roomId: string | null
+  collaborators: Collaborator[]
+  currentUser: Collaborator | null
+
+  // Actions
+  startCollaboration: (roomId: string) => void
+  stopCollaboration: () => void
+  setCollaborators: (collaborators: Collaborator[]) => void
+  updateCurrentUser: (updates: Partial<Collaborator>) => void
+  addCollaborator: (collaborator: Collaborator) => void
+  removeCollaborator: (collaboratorId: string) => void
+  updateCollaboratorCursor: (collaboratorId: string, cursor: { x: number; y: number }) => void
+}
+
+export const useCollaborationStore = create<CollaborationState>()(
+  subscribeWithSelector((set) => ({
+    isCollaborating: false,
+    roomId: null,
+    collaborators: [],
+    currentUser: null,
+
+    startCollaboration: (roomId) => {
+      set((state) => ({
+        ...state,
+        isCollaborating: true,
+        roomId,
+        currentUser: {
+          id: `user_${Math.random().toString(36).substr(2, 9)}`,
+          name: `User ${Math.floor(Math.random() * 1000)}`,
+          color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`,
+          cursor: { x: 0, y: 0 }
+        }
+      }))
+    },
+
+    stopCollaboration: () => {
+      set((state) => ({
+        ...state,
+        isCollaborating: false,
+        roomId: null,
+        collaborators: [],
+        currentUser: null
+      }))
+    },
+
+    setCollaborators: (collaborators) => {
+      set((state) => ({
+        ...state,
+        collaborators
+      }))
+    },
+
+    updateCurrentUser: (updates) => {
+      set((state) => ({
+        ...state,
+        currentUser: state.currentUser ? { ...state.currentUser, ...updates } : null
+      }))
+    },
+
+    addCollaborator: (collaborator) => {
+      set((state) => ({
+        ...state,
+        collaborators: [...state.collaborators, collaborator]
+      }))
+    },
+
+    removeCollaborator: (collaboratorId) => {
+      set((state) => ({
+        ...state,
+        collaborators: state.collaborators.filter(c => c.id !== collaboratorId)
+      }))
+    },
+
+    updateCollaboratorCursor: (collaboratorId, cursor) => {
+      set((state) => ({
+        ...state,
+        collaborators: state.collaborators.map(c =>
+          c.id === collaboratorId ? { ...c, cursor } : c
+        )
+      }))
+    }
+  }))
+)
+
+[FILE_END: src\lib\store\collaborationStore.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\store\workspaceStore.ts
+METADATA: Size=3405 bytes | Last_Modified=2025-12-29 05:21:15.481859
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+
+interface WorkspaceProfile {
+  id: string
+  name: string
+  tools: string[]
+  settings: {
+    gridEnabled: boolean
+    snapToGrid: boolean
+    showGuides: boolean
+    pixelGrid: boolean
+    pressureSensitivity: boolean
+    colorBlending: boolean
+  }
+}
+
+interface WorkspaceState {
+  currentProfile: WorkspaceProfile
+  profiles: WorkspaceProfile[]
+  
+  switchProfile: (profileId: string) => void
+  customizeProfile: (settings: Partial<WorkspaceProfile['settings']>) => void
+  addProfile: (profile: Omit<WorkspaceProfile, 'id'>) => void
+  removeProfile: (profileId: string) => void
+}
+
+const designerMode: WorkspaceProfile = {
+  id: 'designer',
+  name: 'Designer Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image', 'brush', 'eraser', 'eyedropper'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+const artistMode: WorkspaceProfile = {
+  id: 'artist',
+  name: 'Artist Mode',
+  tools: ['select', 'brush', 'eraser', 'eyedropper'],
+  settings: {
+    gridEnabled: false,
+    snapToGrid: false,
+    showGuides: false,
+    pixelGrid: true,
+    pressureSensitivity: true,
+    colorBlending: true
+  }
+}
+
+const brandMode: WorkspaceProfile = {
+  id: 'brand',
+  name: 'Brand Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+const developerMode: WorkspaceProfile = {
+  id: 'developer',
+  name: 'Developer Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+export const useWorkspaceStore = create<WorkspaceState>()(
+  subscribeWithSelector((set, get) => ({
+    currentProfile: designerMode,
+    profiles: [designerMode, artistMode, brandMode, developerMode],
+    
+    switchProfile: (profileId) => {
+      const state = get()
+      const profile = state.profiles.find(p => p.id === profileId)
+      if (profile) {
+        set((state) => ({ ...state, currentProfile: profile }))
+      }
+    },
+    
+    customizeProfile: (settings) => {
+      set((state) => ({
+        ...state,
+        currentProfile: {
+          ...state.currentProfile,
+          settings: {
+            ...state.currentProfile.settings,
+            ...settings
+          }
+        }
+      }))
+    },
+    
+    addProfile: (profile) => {
+      const newProfile = {
+        ...profile,
+        id: Math.random().toString(36).substr(2, 9)
+      }
+      
+      set((state) => ({
+        ...state,
+        profiles: [...state.profiles, newProfile],
+        currentProfile: newProfile
+      }))
+    },
+    
+    removeProfile: (profileId) => {
+      set((state) => {
+        const profiles = state.profiles.filter(p => p.id !== profileId)
+        const currentProfile = profiles[0] || state.currentProfile
+        
+        return {
+          ...state,
+          profiles,
+          currentProfile
+        }
+      })
+    }
+  }))
+)
+
+[FILE_END: src\lib\store\workspaceStore.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\utils.ts
+METADATA: Size=3120 bytes | Last_Modified=2025-12-29 05:21:21.875314
+================================================================================
+import { type ClassValue, clsx } from "clsx"
+
+export function cn(...inputs: ClassValue[]) {
+  return clsx(inputs)
+}
+
+export function generateId(): string {
+  return Math.random().toString(36).substr(2, 9)
+}
+
+export function debounce<T extends (...args: Parameters<T>) => ReturnType<T>>(
+  func: T,
+  wait: number
+): (...args: Parameters<T>) => void {
+  let timeout: NodeJS.Timeout | null = null
+
+  return (...args: Parameters<T>) => {
+    if (timeout) {
+      clearTimeout(timeout)
+    }
+
+    timeout = setTimeout(() => {
+      func(...args)
+    }, wait)
+  }
+}
+
+export function throttle<T extends (...args: Parameters<T>) => ReturnType<T>>(
+  func: T,
+  limit: number
+): (...args: Parameters<T>) => void {
+  let inThrottle: boolean
+
+  return (...args: Parameters<T>) => {
+    if (!inThrottle) {
+      func(...args)
+      inThrottle = true
+      setTimeout(() => inThrottle = false, limit)
+    }
+  }
+}
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value))
+}
+
+export function lerp(start: number, end: number, t: number): number {
+  return start * (1 - t) + end * t
+}
+
+export function distance(x1: number, y1: number, x2: number, y2: number): number {
+  return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2))
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes === 0) return '0 Bytes'
+
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
+
+export function isValidUrl(string: string): boolean {
+  try {
+    new URL(string)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function getContrastColor(hexColor: string): string {
+  // Convert hex to RGB
+  const r = parseInt(hexColor.substr(1, 2), 16)
+  const g = parseInt(hexColor.substr(3, 2), 16)
+  const b = parseInt(hexColor.substr(5, 2), 16)
+
+  // Calculate luminance
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b
+
+  // Return black or white based on luminance
+  return luminance > 128 ? '#000000' : '#ffffff'
+}
+
+export function downloadFile(content: string, filename: string, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+export function deepClone<T>(obj: T): T {
+  if (obj === null || typeof obj !== 'object') {
+    return obj
+  }
+
+  if (obj instanceof Date) {
+    return new Date(obj.getTime()) as T
+  }
+
+  if (obj instanceof Array) {
+    return obj.map(item => deepClone(item)) as T
+  }
+
+  if (typeof obj === 'object') {
+    const clonedObj = {} as T
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        clonedObj[key] = deepClone(obj[key])
+      }
+    }
+    return clonedObj
+  }
+
+  return obj
+}
+
+[FILE_END: src\lib\utils.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: tailwind.config.ts
+METADATA: Size=2075 bytes | Last_Modified=2025-12-29 10:40:54.709404
+================================================================================
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+    content: [
+        "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/lib/**/*.{js,ts,jsx,tsx,mdx}",
+    ],
+    theme: {
+        extend: {
+            colors: {
+                "focus-ring": "#C28E5A",
+                background: "hsl(var(--background))",
+                foreground: "hsl(var(--foreground))",
+                card: {
+                    DEFAULT: "hsl(var(--card))",
+                    foreground: "hsl(var(--card-foreground))",
+                },
+                popover: {
+                    DEFAULT: "hsl(var(--popover))",
+                    foreground: "hsl(var(--popover-foreground))",
+                },
+                primary: {
+                    DEFAULT: "hsl(var(--primary))",
+                    foreground: "hsl(var(--primary-foreground))",
+                },
+                secondary: {
+                    DEFAULT: "hsl(var(--secondary))",
+                    foreground: "hsl(var(--secondary-foreground))",
+                },
+                muted: {
+                    DEFAULT: "hsl(var(--muted))",
+                    foreground: "hsl(var(--muted-foreground))",
+                },
+                accent: {
+                    DEFAULT: "hsl(var(--accent))",
+                    foreground: "hsl(var(--accent-foreground))",
+                },
+                destructive: {
+                    DEFAULT: "hsl(var(--destructive))",
+                    foreground: "hsl(var(--destructive-foreground))",
+                },
+                border: "hsl(var(--border))",
+                input: "hsl(var(--input))",
+                ring: "hsl(var(--ring))",
+            },
+            borderRadius: {
+                lg: "var(--radius)",
+                md: "calc(var(--radius) - 2px)",
+                sm: "calc(var(--radius) - 4px)",
+            },
+        },
+    },
+    plugins: [],
+};
+export default config;
+
+[FILE_END: tailwind.config.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\dev\types\cache-life.d.ts
+METADATA: Size=5854 bytes | Last_Modified=2025-12-29 14:45:25.352675
+================================================================================
+// Type definitions for Next.js cacheLife configs
+
+declare module 'next/cache' {
+  export { unstable_cache } from 'next/dist/server/web/spec-extension/unstable-cache'
+  export {
+    updateTag,
+    revalidateTag,
+    revalidatePath,
+    refresh,
+  } from 'next/dist/server/web/spec-extension/revalidate'
+  export { unstable_noStore } from 'next/dist/server/web/spec-extension/unstable-no-store'
+
+  
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"default"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 900 seconds (15 minutes)
+     *   expire:     never
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 15 minutes, start revalidating new values in the background.
+     * It lives for the maximum age of the server cache. If this entry has no traffic for a while, it may serve an old value the next request.
+     */
+    export function cacheLife(profile: "default"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"seconds"` profile.
+     * ```
+     *   stale:      30 seconds
+     *   revalidate: 1 seconds
+     *   expire:     60 seconds (1 minute)
+     * ```
+     * 
+     * This cache may be stale on clients for 30 seconds before checking with the server.
+     * If the server receives a new request after 1 seconds, start revalidating new values in the background.
+     * If this entry has no traffic for 1 minute it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "seconds"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"minutes"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 60 seconds (1 minute)
+     *   expire:     3600 seconds (1 hour)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 minute, start revalidating new values in the background.
+     * If this entry has no traffic for 1 hour it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "minutes"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"hours"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 3600 seconds (1 hour)
+     *   expire:     86400 seconds (1 day)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 hour, start revalidating new values in the background.
+     * If this entry has no traffic for 1 day it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "hours"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"days"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 86400 seconds (1 day)
+     *   expire:     604800 seconds (1 week)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 day, start revalidating new values in the background.
+     * If this entry has no traffic for 1 week it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "days"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"weeks"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 604800 seconds (1 week)
+     *   expire:     2592000 seconds (1 month)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 week, start revalidating new values in the background.
+     * If this entry has no traffic for 1 month it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "weeks"): void
+    
+    /**
+     * Cache this `"use cache"` for a timespan defined by the `"max"` profile.
+     * ```
+     *   stale:      300 seconds (5 minutes)
+     *   revalidate: 2592000 seconds (1 month)
+     *   expire:     31536000 seconds (365 days)
+     * ```
+     * 
+     * This cache may be stale on clients for 5 minutes before checking with the server.
+     * If the server receives a new request after 1 month, start revalidating new values in the background.
+     * If this entry has no traffic for 365 days it will expire. The next request will recompute it.
+     */
+    export function cacheLife(profile: "max"): void
+    
+    /**
+     * Cache this `"use cache"` using a custom timespan.
+     * ```
+     *   stale: ... // seconds
+     *   revalidate: ... // seconds
+     *   expire: ... // seconds
+     * ```
+     *
+     * This is similar to Cache-Control: max-age=`stale`,s-max-age=`revalidate`,stale-while-revalidate=`expire-revalidate`
+     *
+     * If a value is left out, the lowest of other cacheLife() calls or the default, is used instead.
+     */
+    export function cacheLife(profile: {
+      /**
+       * This cache may be stale on clients for ... seconds before checking with the server.
+       */
+      stale?: number,
+      /**
+       * If the server receives a new request after ... seconds, start revalidating new values in the background.
+       */
+      revalidate?: number,
+      /**
+       * If this entry has no traffic for ... seconds it will expire. The next request will recompute it.
+       */
+      expire?: number
+    }): void
+  
+
+  import { cacheTag } from 'next/dist/server/use-cache/cache-tag'
+  export { cacheTag }
+
+  export const unstable_cacheTag: typeof cacheTag
+  export const unstable_cacheLife: typeof cacheLife
+}
+
+
+[FILE_END: .next\dev\types\cache-life.d.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\dev\types\routes.d.ts
+METADATA: Size=1425 bytes | Last_Modified=2025-12-29 14:45:25.352675
+================================================================================
+// This file is generated automatically by Next.js
+// Do not edit this file manually
+
+type AppRoutes = "/" | "/editor"
+type PageRoutes = never
+type LayoutRoutes = "/"
+type RedirectRoutes = never
+type RewriteRoutes = never
+type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes
+
+
+interface ParamMap {
+  "/": {}
+  "/editor": {}
+}
+
+
+export type ParamsOf<Route extends Routes> = ParamMap[Route]
+
+interface LayoutSlotMap {
+  "/": never
+}
+
+
+export type { AppRoutes, PageRoutes, LayoutRoutes, RedirectRoutes, RewriteRoutes, ParamMap }
+
+declare global {
+  /**
+   * Props for Next.js App Router page components
+   * @example
+   * ```tsx
+   * export default function Page(props: PageProps<'/blog/[slug]'>) {
+   *   const { slug } = await props.params
+   *   return <div>Blog post: {slug}</div>
+   * }
+   * ```
+   */
+  interface PageProps<AppRoute extends AppRoutes> {
+    params: Promise<ParamMap[AppRoute]>
+    searchParams: Promise<Record<string, string | string[] | undefined>>
+  }
+
+  /**
+   * Props for Next.js App Router layout components
+   * @example
+   * ```tsx
+   * export default function Layout(props: LayoutProps<'/dashboard'>) {
+   *   return <div>{props.children}</div>
+   * }
+   * ```
+   */
+  type LayoutProps<LayoutRoute extends LayoutRoutes> = {
+    params: Promise<ParamMap[LayoutRoute]>
+    children: React.ReactNode
+  } & {
+    [K in LayoutSlotMap[LayoutRoute]]: React.ReactNode
+  }
+}
+
+
+[FILE_END: .next\dev\types\routes.d.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\dev\types\validator.ts
+METADATA: Size=2408 bytes | Last_Modified=2025-12-29 14:45:25.352675
+================================================================================
+// This file is generated automatically by Next.js
+// Do not edit this file manually
+// This file validates that all pages and layouts export the correct types
+
+import type { AppRoutes, LayoutRoutes, ParamMap } from "./routes.js"
+import type { ResolvingMetadata, ResolvingViewport } from "next/types.js"
+
+type AppPageConfig<Route extends AppRoutes = AppRoutes> = {
+  default: React.ComponentType<{ params: Promise<ParamMap[Route]> } & any> | ((props: { params: Promise<ParamMap[Route]> } & any) => React.ReactNode | Promise<React.ReactNode> | never | void | Promise<void>)
+  generateStaticParams?: (props: { params: ParamMap[Route] }) => Promise<any[]> | any[]
+  generateMetadata?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingMetadata
+  ) => Promise<any> | any
+  generateViewport?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingViewport
+  ) => Promise<any> | any
+  metadata?: any
+  viewport?: any
+}
+
+type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
+  default: React.ComponentType<LayoutProps<Route>> | ((props: LayoutProps<Route>) => React.ReactNode | Promise<React.ReactNode> | never | void | Promise<void>)
+  generateStaticParams?: (props: { params: ParamMap[Route] }) => Promise<any[]> | any[]
+  generateMetadata?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingMetadata
+  ) => Promise<any> | any
+  generateViewport?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingViewport
+  ) => Promise<any> | any
+  metadata?: any
+  viewport?: any
+}
+
+
+// Validate ../../../src/app/editor/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/editor">> = Specific
+  const handler = {} as typeof import("../../../src/app/editor/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/">> = Specific
+  const handler = {} as typeof import("../../../src/app/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+
+
+
+
+
+
+// Validate ../../../src/app/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/">> = Specific
+  const handler = {} as typeof import("../../../src/app/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+
+[FILE_END: .next\dev\types\validator.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\types\routes.d.ts
+METADATA: Size=1425 bytes | Last_Modified=2025-12-29 14:45:07.324193
+================================================================================
+// This file is generated automatically by Next.js
+// Do not edit this file manually
+
+type AppRoutes = "/" | "/editor"
+type PageRoutes = never
+type LayoutRoutes = "/"
+type RedirectRoutes = never
+type RewriteRoutes = never
+type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes
+
+
+interface ParamMap {
+  "/": {}
+  "/editor": {}
+}
+
+
+export type ParamsOf<Route extends Routes> = ParamMap[Route]
+
+interface LayoutSlotMap {
+  "/": never
+}
+
+
+export type { AppRoutes, PageRoutes, LayoutRoutes, RedirectRoutes, RewriteRoutes, ParamMap }
+
+declare global {
+  /**
+   * Props for Next.js App Router page components
+   * @example
+   * ```tsx
+   * export default function Page(props: PageProps<'/blog/[slug]'>) {
+   *   const { slug } = await props.params
+   *   return <div>Blog post: {slug}</div>
+   * }
+   * ```
+   */
+  interface PageProps<AppRoute extends AppRoutes> {
+    params: Promise<ParamMap[AppRoute]>
+    searchParams: Promise<Record<string, string | string[] | undefined>>
+  }
+
+  /**
+   * Props for Next.js App Router layout components
+   * @example
+   * ```tsx
+   * export default function Layout(props: LayoutProps<'/dashboard'>) {
+   *   return <div>{props.children}</div>
+   * }
+   * ```
+   */
+  type LayoutProps<LayoutRoute extends LayoutRoutes> = {
+    params: Promise<ParamMap[LayoutRoute]>
+    children: React.ReactNode
+  } & {
+    [K in LayoutSlotMap[LayoutRoute]]: React.ReactNode
+  }
+}
+
+
+[FILE_END: .next\types\routes.d.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: .next\types\validator.ts
+METADATA: Size=2390 bytes | Last_Modified=2025-12-29 14:45:07.326002
+================================================================================
+// This file is generated automatically by Next.js
+// Do not edit this file manually
+// This file validates that all pages and layouts export the correct types
+
+import type { AppRoutes, LayoutRoutes, ParamMap } from "./routes.js"
+import type { ResolvingMetadata, ResolvingViewport } from "next/types.js"
+
+type AppPageConfig<Route extends AppRoutes = AppRoutes> = {
+  default: React.ComponentType<{ params: Promise<ParamMap[Route]> } & any> | ((props: { params: Promise<ParamMap[Route]> } & any) => React.ReactNode | Promise<React.ReactNode> | never | void | Promise<void>)
+  generateStaticParams?: (props: { params: ParamMap[Route] }) => Promise<any[]> | any[]
+  generateMetadata?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingMetadata
+  ) => Promise<any> | any
+  generateViewport?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingViewport
+  ) => Promise<any> | any
+  metadata?: any
+  viewport?: any
+}
+
+type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
+  default: React.ComponentType<LayoutProps<Route>> | ((props: LayoutProps<Route>) => React.ReactNode | Promise<React.ReactNode> | never | void | Promise<void>)
+  generateStaticParams?: (props: { params: ParamMap[Route] }) => Promise<any[]> | any[]
+  generateMetadata?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingMetadata
+  ) => Promise<any> | any
+  generateViewport?: (
+    props: { params: Promise<ParamMap[Route]> } & any,
+    parent: ResolvingViewport
+  ) => Promise<any> | any
+  metadata?: any
+  viewport?: any
+}
+
+
+// Validate ../../src/app/editor/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/editor">> = Specific
+  const handler = {} as typeof import("../../src/app/editor/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/">> = Specific
+  const handler = {} as typeof import("../../src/app/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+
+
+
+
+
+
+// Validate ../../src/app/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/">> = Specific
+  const handler = {} as typeof import("../../src/app/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+
+[FILE_END: .next\types\validator.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: next-env.d.ts
+METADATA: Size=257 bytes | Last_Modified=2025-12-29 14:45:25.305273
+================================================================================
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
+import "./.next/dev/types/routes.d.ts";
+
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
+
+
+[FILE_END: next-env.d.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: next.config.ts
+METADATA: Size=333 bytes | Last_Modified=2025-12-28 03:45:57.366375
+================================================================================
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* Note: The 'eslint' key is removed because it is no longer supported 
+    in next.config.ts for this version. If you need to ignore lint errors 
+    during build, use the command 'next build --no-lint' instead.
+  */
+};
+
+export default nextConfig;
+
+[FILE_END: next.config.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\ai\detection.ts
+METADATA: Size=6454 bytes | Last_Modified=2025-12-29 05:21:07.087265
+================================================================================
+// @ts-expect-error - onnxruntime-web types not available
+import * as ort from 'onnxruntime-web'
+
+interface ObjectDetectionResult {
+  id: string
+  boundingBox: { x: number; y: number; width: number; height: number }
+  confidence: number
+  label: string
+  mask?: ImageData
+}
+
+interface DetectionModel {
+  session: ort.InferenceSession
+  inputName: string
+  outputNames: string[]
+}
+
+class AILayerDetector {
+  private model: DetectionModel | null = null
+  private isInitialized = false
+
+  async initialize(): Promise<void> {
+    if (this.isInitialized) return
+
+    try {
+      // Load U2Net model for object detection and segmentation
+      const modelUrl = '/models/u2net.onnx'
+      const session = await ort.InferenceSession.create(modelUrl)
+
+      this.model = {
+        session,
+        inputName: session.inputNames[0],
+        outputNames: session.outputNames
+      }
+
+      this.isInitialized = true
+    } catch (error) {
+      console.error('Failed to initialize AI detection model:', error)
+      throw new Error('AI model initialization failed')
+    }
+  }
+
+  async detectObjects(canvas: HTMLCanvasElement): Promise<ObjectDetectionResult[]> {
+    if (!this.model || !this.isInitialized) {
+      await this.initialize()
+    }
+
+    const inputTensor = this.preprocessImage(canvas)
+    const outputs = await this.model!.session.run({ [this.model!.inputName]: inputTensor })
+
+    return this.postprocessOutputs(outputs, canvas.width, canvas.height)
+  }
+
+  private preprocessImage(canvas: HTMLCanvasElement): ort.Tensor {
+    // Resize and normalize image for model input
+    const targetSize = 320
+    const ctx = document.createElement('canvas').getContext('2d')!
+    ctx.canvas.width = targetSize
+    ctx.canvas.height = targetSize
+
+    // Draw canvas to target size
+    ctx.drawImage(canvas, 0, 0, targetSize, targetSize)
+
+    // Get image data
+    const imageData = ctx.getImageData(0, 0, targetSize, targetSize)
+    const data = imageData.data
+
+    // Convert to float32 array and normalize
+    const floatData = new Float32Array(targetSize * targetSize * 3)
+    let idx = 0
+    for (let i = 0; i < data.length; i += 4) {
+      // Convert RGB and normalize to [0, 1]
+      floatData[idx++] = data[i] / 255.0     // R
+      floatData[idx++] = data[i + 1] / 255.0 // G
+      floatData[idx++] = data[i + 2] / 255.0 // B
+    }
+
+    // Create tensor with shape [1, 3, 320, 320]
+    return new ort.Tensor('float32', floatData, [1, 3, targetSize, targetSize])
+  }
+
+  private postprocessOutputs(outputs: Record<string, ort.Tensor>, originalWidth: number, originalHeight: number): ObjectDetectionResult[] {
+    // U2Net outputs a mask, we need to process it to find objects
+    const maskOutput = outputs[this.model!.outputNames[0]]
+    const maskData = maskOutput.data as Float32Array
+
+    // Find connected components in the mask
+    const objects = this.findObjectsInMask(maskData, originalWidth, originalHeight)
+
+    return objects.map((obj, index) => ({
+      id: `object_${index}`,
+      boundingBox: obj.bbox,
+      confidence: obj.confidence,
+      label: 'detected_object',
+      mask: obj.mask
+    }))
+  }
+
+  private findObjectsInMask(maskData: Float32Array, width: number, height: number): Array<{
+    bbox: { x: number; y: number; width: number; height: number }
+    confidence: number
+    mask: ImageData
+  }> {
+    // Simple connected component analysis
+    const threshold = 0.5
+    const visited = new Uint8Array(maskData.length)
+    const objects: Array<{
+      bbox: { x: number; y: number; width: number; height: number }
+      confidence: number
+      mask: ImageData
+    }> = []
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const idx = y * width + x
+        const pixelValue = maskData[idx]
+
+        if (pixelValue > threshold && !visited[idx]) {
+          const component = this.findConnectedComponent(maskData, visited, x, y, width, height, threshold)
+          if (component.pixels.length > 100) { // Filter out small noise
+            objects.push({
+              bbox: component.bbox,
+              confidence: component.avgValue,
+              mask: this.createMaskFromComponent(component, width, height)
+            })
+          }
+        }
+      }
+    }
+
+    return objects
+  }
+
+  private findConnectedComponent(
+    maskData: Float32Array,
+    visited: Uint8Array,
+    startX: number,
+    startY: number,
+    width: number,
+    height: number,
+    threshold: number
+  ): {
+    pixels: Array<{ x: number, y: number, value: number }>
+    bbox: { x: number; y: number; width: number; height: number }
+    avgValue: number
+  } {
+    const pixels: Array<{ x: number, y: number, value: number }> = []
+    const queue: Array<{ x: number, y: number }> = [{ x: startX, y: startY }]
+    let minX = startX, maxX = startX, minY = startY, maxY = startY
+    let totalValue = 0
+
+    while (queue.length > 0) {
+      const { x, y } = queue.shift()!
+      const idx = y * width + x
+
+      if (x < 0 || x >= width || y < 0 || y >= height || visited[idx] || maskData[idx] <= threshold) {
+        continue
+      }
+
+      visited[idx] = 1
+      const value = maskData[idx]
+      pixels.push({ x, y, value })
+      totalValue += value
+
+      minX = Math.min(minX, x)
+      maxX = Math.max(maxX, x)
+      minY = Math.min(minY, y)
+      maxY = Math.max(maxY, y)
+
+      // Add neighbors
+      queue.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 })
+    }
+
+    return {
+      pixels,
+      bbox: {
+        x: minX,
+        y: minY,
+        width: maxX - minX + 1,
+        height: maxY - minY + 1
+      },
+      avgValue: totalValue / pixels.length
+    }
+  }
+
+  private createMaskFromComponent(component: {
+    pixels: Array<{ x: number, y: number, value: number }>
+  }, width: number, height: number): ImageData {
+    const mask = new ImageData(width, height)
+    const data = mask.data
+
+    component.pixels.forEach(({ x, y }: { x: number, y: number }) => {
+      const idx = (y * width + x) * 4
+      data[idx] = 255     // R
+      data[idx + 1] = 255 // G
+      data[idx + 2] = 255 // B
+      data[idx + 3] = 255 // A
+    })
+
+    return mask
+  }
+}
+
+// Singleton instance
+export const aiDetector = new AILayerDetector()
+
+// Export for direct use
+export default AILayerDetector
+
+[FILE_END: src\lib\ai\detection.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\collaboration\yjs.ts
+METADATA: Size=3072 bytes | Last_Modified=2025-12-29 05:21:08.700537
+================================================================================
+import * as Y from 'yjs'
+import { WebrtcProvider } from 'y-webrtc'
+import { fabric } from 'fabric'
+
+interface Collaborator {
+  id: string
+  name: string
+  color: string
+  cursor: { x: number; y: number }
+}
+
+interface UserState {
+  user?: {
+    id?: string
+    name: string
+    color: string
+  }
+  cursor?: { x: number; y: number }
+}
+
+interface FabricMouseEvent {
+  pointer?: { x: number; y: number }
+}
+
+interface CollaborationState {
+  ydoc: Y.Doc
+  provider: WebrtcProvider
+  awareness: WebrtcProvider['awareness']
+  collaborators: Collaborator[]
+}
+
+let collaborationState: CollaborationState | null = null
+
+export function initCollaboration(canvas: fabric.Canvas, roomId: string = 'default-room') {
+  if (collaborationState) {
+    return collaborationState
+  }
+
+  const ydoc = new Y.Doc()
+  const provider = new WebrtcProvider(roomId, ydoc)
+  const awareness = provider.awareness
+
+  // Set local user info
+  awareness.setLocalStateField('user', {
+    name: `User ${Math.floor(Math.random() * 1000)}`,
+    color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`
+  })
+
+  // Handle awareness changes
+  awareness.on('change', () => {
+    const states = awareness.getStates()
+
+    // Update collaborators list
+    const collaborators: Collaborator[] = Array.from(states.values())
+      .filter((state: UserState) => state.user && state.cursor)
+      .map((state: UserState) => ({
+        id: state.user!.id || state.user!.name,
+        name: state.user!.name,
+        color: state.user!.color,
+        cursor: state.cursor!
+      }))
+
+    // Update canvas cursors
+    updateCollaboratorCursors(canvas, collaborators)
+  })
+
+  // Handle canvas changes
+  canvas.on('mouse:move', (e: FabricMouseEvent) => {
+    if (e.pointer) {
+      awareness.setLocalStateField('cursor', {
+        x: e.pointer.x,
+        y: e.pointer.y
+      })
+    }
+  })
+
+  collaborationState = {
+    ydoc,
+    provider,
+    awareness,
+    collaborators: []
+  }
+
+  return collaborationState
+}
+
+function updateCollaboratorCursors(canvas: fabric.Canvas, collaborators: Collaborator[]) {
+  // Remove old cursor indicators
+  canvas.getObjects().forEach((obj) => {
+    if ((obj as { name?: string }).name === 'collaborator-cursor') {
+      canvas.remove(obj)
+    }
+  })
+
+  // Add new cursor indicators
+  collaborators.forEach(collaborator => {
+    if (collaborator.cursor) {
+      const cursor = new fabric.Circle({
+        radius: 4,
+        fill: collaborator.color,
+        left: collaborator.cursor.x,
+        top: collaborator.cursor.y,
+        selectable: false,
+        evented: false,
+        name: 'collaborator-cursor'
+      })
+
+      canvas.add(cursor)
+    }
+  })
+
+  canvas.renderAll()
+}
+
+export function destroyCollaboration() {
+  if (collaborationState) {
+    collaborationState.provider.destroy()
+    collaborationState.ydoc.destroy()
+    collaborationState = null
+  }
+}
+
+export function getCollaborationState(): CollaborationState | null {
+  return collaborationState
+}
+
+
+[FILE_END: src\lib\collaboration\yjs.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\performance-benchmark.ts
+METADATA: Size=13128 bytes | Last_Modified=2025-12-29 05:29:45.134737
+================================================================================
+import { fabric } from 'fabric'
+
+interface BenchmarkResult {
+    testName: string
+    duration: number
+    memoryUsage?: number
+    objectCount?: number
+    fps?: number
+}
+
+interface BenchmarkSuite {
+    name: string
+    tests: BenchmarkTest[]
+}
+
+interface BenchmarkTest {
+    name: string
+    setup: () => void | Promise<void>
+    run: () => void | Promise<void>
+    cleanup: () => void | Promise<void>
+    iterations?: number
+}
+
+export class PerformanceBenchmark {
+    private static instance: PerformanceBenchmark
+    private canvas: fabric.Canvas | null = null
+    private results: BenchmarkResult[] = []
+
+    static getInstance(): PerformanceBenchmark {
+        if (!PerformanceBenchmark.instance) {
+            PerformanceBenchmark.instance = new PerformanceBenchmark()
+        }
+        return PerformanceBenchmark.instance
+    }
+
+    setCanvas(canvas: fabric.Canvas): void {
+        this.canvas = canvas
+    }
+
+    async runBenchmark(testName: string, testFn: () => void | Promise<void>): Promise<BenchmarkResult> {
+        const startTime = performance.now()
+        let memoryBefore = 0
+        let memoryAfter = 0
+
+        // Measure memory before (if available)
+        // Check for memory API availability
+        if ((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory) {
+            memoryBefore = (performance as unknown as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize
+        }
+
+        try {
+            await testFn()
+        } catch (error) {
+            console.error(`Benchmark ${testName} failed:`, error)
+        }
+
+        const duration = performance.now() - startTime
+
+        // Measure memory after
+        if ((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory) {
+            memoryAfter = (performance as unknown as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize
+        }
+
+        const result: BenchmarkResult = {
+            testName,
+            duration,
+            memoryUsage: memoryAfter - memoryBefore,
+            objectCount: this.canvas?.getObjects().length
+        }
+
+        this.results.push(result)
+        return result
+    }
+
+    async runSuite(suite: BenchmarkSuite): Promise<BenchmarkResult[]> {
+        console.log(`Running benchmark suite: ${suite.name}`)
+
+        const suiteResults: BenchmarkResult[] = []
+
+        for (const test of suite.tests) {
+            console.log(`Running test: ${test.name}`)
+
+            // Setup
+            await test.setup()
+
+            // Run test multiple times if specified
+            const iterations = test.iterations || 1
+            let totalDuration = 0
+
+            for (let i = 0; i < iterations; i++) {
+                const result = await this.runBenchmark(`${test.name}-${i + 1}`, test.run)
+                totalDuration += result.duration
+            }
+
+            // Cleanup
+            await test.cleanup()
+
+            // Calculate average
+            const avgDuration = totalDuration / iterations
+
+            const result: BenchmarkResult = {
+                testName: test.name,
+                duration: avgDuration,
+                objectCount: this.canvas?.getObjects().length
+            }
+
+            suiteResults.push(result)
+            console.log(`${test.name}: ${avgDuration.toFixed(2)}ms average`)
+        }
+
+        return suiteResults
+    }
+
+    getResults(): BenchmarkResult[] {
+        return [...this.results]
+    }
+
+    clearResults(): void {
+        this.results = []
+    }
+
+    generateReport(): string {
+        const results = this.getResults()
+        let report = '\n=== Performance Benchmark Report ===\n\n'
+
+        results.forEach(result => {
+            report += `${result.testName}:\n`
+            report += `  Duration: ${result.duration.toFixed(2)}ms\n`
+            if (result.memoryUsage) {
+                report += `  Memory Usage: ${(result.memoryUsage / 1024 / 1024).toFixed(2)}MB\n`
+            }
+            if (result.objectCount) {
+                report += `  Object Count: ${result.objectCount}\n`
+            }
+            report += '\n'
+        })
+
+        // Performance summary
+        const avgDuration = results.reduce((sum, r) => sum + r.duration, 0) / results.length
+        report += `Average Test Duration: ${avgDuration.toFixed(2)}ms\n`
+
+        return report
+    }
+
+    // Pre-defined benchmark suites
+    static createLayerBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Layer Performance Benchmark',
+            tests: [
+                {
+                    name: 'Add 100 layers',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 100 rectangles
+                        for (let i = 0; i < 100; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                },
+                {
+                    name: 'Select and modify 50 layers',
+                    setup: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 50 rectangles for testing
+                        for (let i = 0; i < 50; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+                    },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        const objects = canvas.getObjects()
+
+                        // Select and modify first 50 objects
+                        for (let i = 0; i < Math.min(50, objects.length); i++) {
+                            const obj = objects[i]
+                            canvas.setActiveObject(obj)
+
+                            // Modify properties
+                            obj.set({
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                angle: Math.random() * 360
+                            })
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+
+    static createRenderingBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Rendering Performance Benchmark',
+            tests: [
+                {
+                    name: 'Render 200 objects',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 200 objects
+                        for (let i = 0; i < 200; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 20,
+                                height: 20
+                            })
+                            canvas.add(rect)
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 5
+                },
+                {
+                    name: 'Pan viewport with 100 objects',
+                    setup: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 100 objects
+                        for (let i = 0; i < 100; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 2000, // Spread out
+                                top: Math.random() * 2000,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+                    },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Simulate panning
+                        for (let i = 0; i < 10; i++) {
+                            canvas.absolutePan({ x: i * 10, y: i * 10 })
+                            canvas.renderAll()
+                        }
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                        canvas.setViewportTransform([1, 0, 0, 1, 0, 0]) // Reset viewport
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+
+    static createMemoryBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Memory Management Benchmark',
+            tests: [
+                {
+                    name: 'Image loading and caching',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Load multiple images
+                        const imagePromises = []
+                        for (let i = 0; i < 10; i++) {
+                            const img = new Image()
+                            img.src = `https://picsum.photos/200/200?random=${i}`
+
+                            imagePromises.push(new Promise<void>((resolve) => {
+                                img.onload = () => {
+                                    const fabricImg = new fabric.Image(img, {
+                                        left: i * 50,
+                                        top: i * 50
+                                    })
+                                    canvas.add(fabricImg)
+                                    resolve()
+                                }
+                            }))
+                        }
+
+                        await Promise.all(imagePromises)
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+}
+
+// Export singleton instance
+export const benchmark = PerformanceBenchmark.getInstance()
+
+[FILE_END: src\lib\performance-benchmark.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\performance.ts
+METADATA: Size=10865 bytes | Last_Modified=2025-12-29 12:46:16.741235
+================================================================================
+import { throttle } from './utils'
+import { fabric } from 'fabric'
+
+type PerfGlobal = typeof globalThis & { [key: string]: number };
+
+// Performance monitoring utilities
+export class PerformanceMonitor {
+    private static instance: PerformanceMonitor
+    private measurements: Map<string, number[]> = new Map()
+    private isEnabled: boolean = process.env.NODE_ENV === 'development'
+
+    static getInstance(): PerformanceMonitor {
+        if (!PerformanceMonitor.instance) {
+            PerformanceMonitor.instance = new PerformanceMonitor()
+        }
+        return PerformanceMonitor.instance
+    }
+
+    startTimer(label: string): void {
+        if (!this.isEnabled) return
+            ; (globalThis as PerfGlobal)[`__perf_${label}`] = performance.now()
+    }
+
+    endTimer(label: string): number {
+        if (!this.isEnabled) return 0
+        const startTime = (globalThis as PerfGlobal)[`__perf_${label}`]
+        if (!startTime) return 0
+
+        const duration = performance.now() - startTime
+        this.recordMeasurement(label, duration)
+        return duration
+    }
+
+    private recordMeasurement(label: string, duration: number): void {
+        if (!this.measurements.has(label)) {
+            this.measurements.set(label, [])
+        }
+        const measurements = this.measurements.get(label)!
+        measurements.push(duration)
+
+        // Keep only last 100 measurements
+        if (measurements.length > 100) {
+            measurements.shift()
+        }
+    }
+
+    getAverageTime(label: string): number {
+        const measurements = this.measurements.get(label)
+        if (!measurements || measurements.length === 0) return 0
+
+        return measurements.reduce((sum, time) => sum + time, 0) / measurements.length
+    }
+
+    getStats(): Record<string, { avg: number; min: number; max: number }> {
+        const stats: Record<string, { avg: number; min: number; max: number }> = {}
+
+        this.measurements.forEach((measurements, label) => {
+            const avg = this.getAverageTime(label)
+            const min = Math.min(...measurements)
+            const max = Math.max(...measurements)
+
+            stats[label] = { avg, min, max }
+        })
+
+        return stats
+    }
+
+    clear(): void {
+        this.measurements.clear()
+    }
+}
+
+// Extended Fabric Object interface for performance optimization
+interface PerformanceFabricObject extends fabric.Object {
+    id?: string
+    uuid?: string
+    optimizeCaching?: boolean
+    objectCaching?: boolean
+}
+
+// Canvas performance utilities
+export class CanvasPerformanceOptimizer {
+    private static instance: CanvasPerformanceOptimizer
+    private canvas: fabric.Canvas | null = null
+    private isOptimized: boolean = false
+    private objectCache: Map<string, fabric.Object> = new Map()
+    private visibleObjects: Set<string> = new Set()
+
+    static getInstance(): CanvasPerformanceOptimizer {
+        if (!CanvasPerformanceOptimizer.instance) {
+            CanvasPerformanceOptimizer.instance = new CanvasPerformanceOptimizer()
+        }
+        return CanvasPerformanceOptimizer.instance
+    }
+
+    setCanvas(canvas: fabric.Canvas): void {
+        this.canvas = canvas
+        this.setupOptimizations()
+    }
+
+    private setupOptimizations(): void {
+        if (!this.canvas || this.isOptimized) return
+
+        // Disable unnecessary features for performance
+        this.canvas.skipOffscreen = true
+        this.canvas.enableRetinaScaling = false
+        this.canvas.preserveObjectStacking = true
+
+        // Optimize rendering
+        this.canvas.renderOnAddRemove = false
+        this.canvas.selection = false
+
+        // Setup object culling
+        this.setupObjectCulling()
+
+        this.isOptimized = true
+    }
+
+    private setupObjectCulling(): void {
+        if (!this.canvas) return
+
+        // Throttle viewport change detection
+        const handleViewportChange = throttle(() => {
+            this.updateVisibleObjects()
+        }, 16) // ~60fps
+
+        this.canvas.on('viewport:changed', handleViewportChange)
+        this.canvas.on('object:added', handleViewportChange)
+        this.canvas.on('object:removed', handleViewportChange)
+    }
+
+    private updateVisibleObjects(): void {
+        if (!this.canvas) return
+
+        const viewport = this.canvas.viewportTransform
+        if (!viewport) return
+
+        const visibleObjects = new Set<string>()
+        const objects = this.canvas.getObjects()
+
+        for (const obj of objects) {
+            if (this.isObjectVisible(obj)) {
+                const id = (obj as PerformanceFabricObject).id || ''
+                visibleObjects.add(id)
+                this.objectCache.set(id, obj)
+            }
+        }
+
+        // Hide objects that are no longer visible
+        for (const [id, cachedObj] of this.objectCache) {
+            if (!visibleObjects.has(id)) {
+                if (this.canvas) {
+                    this.canvas.remove(cachedObj);
+                }
+                if (typeof (cachedObj as unknown as { dispose: () => void }).dispose === 'function') {
+                    (cachedObj as unknown as { dispose: () => void }).dispose();
+                }
+                this.objectCache.delete(id);
+            }
+        }
+
+        // Show objects that are now visible
+        for (const obj of objects) {
+            const id = (obj as PerformanceFabricObject).id || ''
+            if (visibleObjects.has(id) && !obj.visible) {
+                obj.visible = true
+            }
+        }
+
+        this.visibleObjects = visibleObjects
+    }
+
+    private isObjectVisible(obj: fabric.Object): boolean {
+        if (!this.canvas) return false
+
+        const viewport = this.canvas.viewportTransform
+        if (!viewport) return true
+
+        // Get object bounding box in canvas coordinates
+        const bbox = obj.getBoundingRect()
+
+        // Get viewport bounds
+        const viewportWidth = this.canvas.getWidth()
+        const viewportHeight = this.canvas.getHeight()
+
+        // Simple culling: check if object is outside viewport
+        const isOutsideLeft = bbox.left > viewportWidth
+        const isOutsideRight = bbox.left + bbox.width < 0
+        const isOutsideTop = bbox.top > viewportHeight
+        const isOutsideBottom = bbox.top + bbox.height < 0
+
+        return !(isOutsideLeft || isOutsideRight || isOutsideTop || isOutsideBottom)
+    }
+
+    optimizeImageLoading(): void {
+        if (!this.canvas) return
+
+        // Set image crossOrigin to anonymous for better caching
+        fabric.Image.prototype.crossOrigin = 'anonymous'
+
+        // Optimize image objects
+        this.canvas.getObjects('image').forEach((obj) => {
+            const imageObj = obj as fabric.Image & { optimizeCaching?: boolean; objectCaching?: boolean }
+            imageObj.optimizeCaching = true
+            imageObj.objectCaching = true
+        })
+    }
+
+    batchRender(objects: fabric.Object[]): void {
+        if (!this.canvas) return
+
+        this.canvas.discardActiveObject()
+        this.canvas.renderOnAddRemove = false
+
+        objects.forEach(obj => {
+            this.canvas?.add(obj)
+        })
+
+        this.canvas.renderOnAddRemove = true
+        this.canvas.requestRenderAll()
+    }
+
+    clearCache(): void {
+        this.objectCache.clear()
+        this.visibleObjects.clear()
+    }
+
+    destroy(): void {
+        if (this.canvas) {
+            this.canvas.off('viewport:changed')
+            this.canvas.off('object:added')
+            this.canvas.off('object:removed')
+        }
+        this.clearCache()
+        this.isOptimized = false
+    }
+}
+
+// Image loading optimization
+export class ImageLoader {
+    private static cache: Map<string, HTMLImageElement> = new Map()
+    private static loadingPromises: Map<string, Promise<HTMLImageElement>> = new Map()
+
+    static async loadImage(src: string): Promise<HTMLImageElement> {
+        // Return cached image if available
+        if (this.cache.has(src)) {
+            return this.cache.get(src)!
+        }
+
+        // Return existing promise if image is being loaded
+        if (this.loadingPromises.has(src)) {
+            return this.loadingPromises.get(src)!
+        }
+
+        // Create new loading promise
+        const promise = new Promise<HTMLImageElement>((resolve, reject) => {
+            const img = new Image()
+            img.crossOrigin = 'anonymous'
+
+            img.onload = () => {
+                this.cache.set(src, img)
+                this.loadingPromises.delete(src)
+                resolve(img)
+            }
+
+            img.onerror = () => {
+                this.loadingPromises.delete(src)
+                reject(new Error(`Failed to load image: ${src}`))
+            }
+
+            img.src = src
+        })
+
+        this.loadingPromises.set(src, promise)
+        return promise
+    }
+
+    static clearCache(): void {
+        this.cache.clear()
+        this.loadingPromises.clear()
+    }
+
+    static getCacheSize(): number {
+        return this.cache.size
+    }
+}
+
+// Memory management utilities
+export class MemoryManager {
+    private static instance: MemoryManager
+    private cleanupInterval: NodeJS.Timeout | null = null
+    private maxCacheSize: number = 50 // Maximum number of cached images
+
+    static getInstance(): MemoryManager {
+        if (!MemoryManager.instance) {
+            MemoryManager.instance = new MemoryManager()
+        }
+        return MemoryManager.instance
+    }
+
+    startCleanup(): void {
+        if (this.cleanupInterval) return
+
+        this.cleanupInterval = setInterval(() => {
+            this.performCleanup()
+        }, 30000) // Cleanup every 30 seconds
+    }
+
+    stopCleanup(): void {
+        if (this.cleanupInterval) {
+            clearInterval(this.cleanupInterval)
+            this.cleanupInterval = null
+        }
+    }
+
+    private performCleanup(): void {
+        const currentCacheSize = ImageLoader.getCacheSize()
+
+        if (currentCacheSize > this.maxCacheSize) {
+            // Clear oldest entries
+            ImageLoader.clearCache()
+        }
+
+        // Force garbage collection if available
+        if (globalThis.gc) {
+            try {
+                globalThis.gc()
+            } catch {
+                // GC might not be available in all environments
+            }
+        }
+    }
+
+    destroy(): void {
+        this.stopCleanup()
+        ImageLoader.clearCache()
+    }
+}
+
+// Export singleton instances
+export const performanceMonitor = PerformanceMonitor.getInstance()
+export const canvasOptimizer = CanvasPerformanceOptimizer.getInstance()
+export const memoryManager = MemoryManager.getInstance()
+
+[FILE_END: src\lib\performance.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\store\canvasStore.ts
+METADATA: Size=9629 bytes | Last_Modified=2025-12-29 14:59:19.549637
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+import { removeBackground } from '@imgly/background-removal'
+
+// Layer types for Fabric.js objects
+export type LayerType = 'rect' | 'circle' | 'line' | 'text' | 'path' | 'image'
+
+export interface Layer {
+  id: string
+  name: string
+  type: LayerType
+  visible: boolean
+  locked?: boolean
+  opacity: number
+  // Optional properties for UI display
+  fill?: string
+  stroke?: string
+  strokeWidth?: number
+  width?: number
+  height?: number
+  radius?: number
+  x?: number
+  y?: number
+  rotation?: number
+  src?: string // For image layers
+  text?: string // For text layers
+  fontSize?: number // For text layers
+  textAlign?: 'left' | 'center' | 'right' // For text layers
+}
+
+interface CanvasState {
+  // Canvas properties
+  width: number
+  height: number
+  backgroundColor: string
+
+  // Tools
+  currentTool: string
+  brushSize: number
+  brushColor: string
+  fillColor: string
+
+  // Layers
+  layers: Layer[]
+  selectedLayerId: string | null
+
+  // History
+  history: HistoryEntry[]
+  historyIndex: number
+
+    
+  // Actions
+  exportCanvas: (format: 'png' | 'jpeg' | 'svg') => void;
+  setLayers: (layers: Layer[]) => void;
+  addLayer: (layer: Partial<Layer>) => void;
+  updateLayer: (id: string, updates: Partial<Layer>) => void;
+  deleteLayer: (id: string) => void;
+  duplicateLayer: (layerId: string) => void;
+  moveLayer: (fromIndex: number, toIndex: number) => void;
+  mergeDown: (topLayerId: string, bottomLayerId: string) => void;
+  setSelectedLayerId: (id: string | null) => void;
+  setCurrentTool: (tool: string) => void;
+  setBrushSize: (size: number) => void;
+  setBrushColor: (color: string) => void;
+  setFillColor: (color: string) => void;
+  clearSelection: () => void;
+  undo: () => void;
+  redo: () => void;
+  removeLayerBackground: (layerId: string) => Promise<void>
+  addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => void
+}
+
+interface HistoryEntry {
+  action: 'add' | 'remove' | 'modify' | 'reorder'
+  layerBefore?: Layer | Layer[]
+  layerAfter?: Layer | Layer[]
+  timestamp: Date
+}
+
+// Helper to generate a unique name
+const generateLayerName = (baseName: string, layers: Layer[]) => {
+    const existingNames = new Set(layers.map(l => l.name));
+    let counter = (baseName.match(/\d+$/)?.[0] || 1) as number;
+    let name = `${baseName} ${counter}`;
+    while (existingNames.has(name)) {
+      counter++;
+      name = `${baseName.replace(/\s\d+$/, '')} ${counter}`;
+    }
+    return name;
+};
+
+
+export const useCanvasStore = create<CanvasState>()(
+  subscribeWithSelector((set, get) => ({
+    // Initial state
+    width: 800,
+    height: 600,
+    backgroundColor: '#ffffff',
+    currentTool: 'select',
+    brushSize: 5,
+    brushColor: '#000000',
+    fillColor: 'transparent',
+    layers: [],
+    selectedLayerId: null,
+    history: [],
+    historyIndex: -1,
+
+    // Internal helper for history
+    addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => {
+      const state = get()
+      const newHistory = state.history.slice(0, state.historyIndex + 1)
+      newHistory.push({ ...entry, timestamp: new Date() })
+      set({ history: newHistory, historyIndex: newHistory.length - 1 })
+    },
+
+    // Actions
+    exportCanvas: () => {
+      // This will be implemented in the CanvasBoard component
+      // as it needs access to the Fabric.js canvas instance.
+      console.warn('exportCanvas is not implemented yet. It should be triggered on the component level.');
+    },
+    setLayers: (layers) => set({ layers }),
+
+    addLayer: (layerData) => {
+      const { layers } = get();
+      const newLayer: Layer = {
+        id: Math.random().toString(36).substr(2, 9),
+        name: layerData.name || generateLayerName('Layer', layers),
+        type: 'rect',
+        visible: true,
+        opacity: 1,
+        x: 50,
+        y: 50,
+        width: 100,
+        height: 100,
+        fill: '#cccccc',
+        ...layerData,
+      }
+      set(state => ({ layers: [...state.layers, newLayer] }))
+      get().addHistory({ action: 'add', layerAfter: newLayer })
+      set({ selectedLayerId: newLayer.id });
+    },
+
+    updateLayer: (id, updates) => {
+      const layerBefore = get().layers.find(l => l.id === id)
+      if (!layerBefore) return
+
+      const layerAfter = { ...layerBefore, ...updates }
+      set(state => ({
+        layers: state.layers.map(l => l.id === id ? layerAfter : l)
+      }))
+
+      get().addHistory({ action: 'modify', layerBefore, layerAfter })
+    },
+
+    deleteLayer: (id) => {
+      const layerBefore = get().layers.find(l => l.id === id)
+      if (!layerBefore) return
+
+      set(state => ({
+        layers: state.layers.filter(layer => layer.id !== id),
+        selectedLayerId: get().selectedLayerId === id ? null : get().selectedLayerId
+      }))
+      get().addHistory({ action: 'remove', layerBefore })
+    },
+    
+    duplicateLayer: (layerId) => {
+        const { layers, addLayer } = get();
+        const originalLayer = layers.find(l => l.id === layerId);
+        if (!originalLayer) return;
+
+        const newLayerData = {
+            ...originalLayer,
+            id: undefined, // addLayer will create a new one
+            name: generateLayerName(`${originalLayer.name} Copy`, layers),
+            x: (originalLayer.x || 0) + 10,
+            y: (originalLayer.y || 0) + 10,
+        };
+        addLayer(newLayerData);
+    },
+
+    moveLayer: (fromIndex: number, toIndex: number) => {
+        set(state => {
+            const newLayers = [...state.layers];
+            const [movedLayer] = newLayers.splice(fromIndex, 1);
+            newLayers.splice(toIndex, 0, movedLayer);
+            return { layers: newLayers };
+        });
+        // Note: Adding history for reordering can be complex; skipping for now.
+    },
+
+    mergeDown: (topLayerId, bottomLayerId) => {
+        set(state => {
+            const topLayer = state.layers.find(l => l.id === topLayerId);
+            const bottomLayer = state.layers.find(l => l.id === bottomLayerId);
+
+            if (!topLayer || !bottomLayer) {
+                console.error("Could not find layers for merging.", { topLayerId, bottomLayerId });
+                return state;
+            }
+
+            const newLayers = state.layers
+                .map(l => {
+                    if (l.id === bottomLayerId) {
+                        // Merge specified properties from top layer into bottom layer
+                        return {
+                            ...l,
+                            type: topLayer.type,
+                            fill: topLayer.fill,
+                            stroke: topLayer.stroke,
+                        };
+                    }
+                    return l;
+                })
+                .filter(l => l.id !== topLayerId); // Remove top layer
+
+            console.log(`Merged layer ${topLayerId} into ${bottomLayerId}.`);
+
+            return { layers: newLayers, selectedLayerId: bottomLayerId };
+        });
+    },
+
+    setSelectedLayerId: (id) => set({ selectedLayerId: id }),
+
+    setCurrentTool: (tool) => set({ currentTool: tool }),
+
+    setBrushSize: (size) => set({ brushSize: size }),
+
+    setBrushColor: (color) => set({ brushColor: color }),
+
+    setFillColor: (color) => set({ fillColor: color }),
+
+    clearSelection: () => set({ selectedLayerId: null }),
+    
+    undo: () => {
+      const { history, historyIndex, layers } = get()
+      if (historyIndex < 0) return
+
+      const entry = history[historyIndex]
+      
+      switch (entry.action) {
+        case 'add':
+          set({ layers: layers.filter(l => l.id !== (entry.layerAfter as Layer)!.id) })
+          break;
+        case 'remove':
+          set({ layers: [...layers, entry.layerBefore as Layer] })
+          break;
+        case 'modify':
+          set({ layers: layers.map(l => l.id === (entry.layerBefore as Layer)!.id ? (entry.layerBefore as Layer) : l) })
+          break;
+      }
+      
+      set({ historyIndex: historyIndex - 1 })
+    },
+
+    redo: () => {
+      const { history, historyIndex, layers } = get()
+      if (historyIndex >= history.length - 1) return
+      
+      const newHistoryIndex = historyIndex + 1;
+      const entry = history[newHistoryIndex]
+      
+      switch (entry.action) {
+        case 'add':
+          set({ layers: [...layers, entry.layerAfter as Layer] })
+          break;
+        case 'remove':
+           set({ layers: layers.filter(l => l.id !== (entry.layerBefore as Layer)!.id) })
+          break;
+        case 'modify':
+          set({ layers: layers.map(l => l.id === (entry.layerAfter as Layer)!.id ? (entry.layerAfter as Layer) : l) })
+          break;
+      }
+      
+      set({ historyIndex: newHistoryIndex })
+    },
+
+    removeLayerBackground: async (layerId: string) => {
+      const { layers, updateLayer } = get()
+      const layer = layers.find(l => l.id === layerId)
+
+      if (!layer || layer.type !== 'image' || !layer.src) {
+        console.error("Background removal requires an image layer with a src.");
+        return;
+      }
+
+      try {
+        const blob = await (await fetch(layer.src)).blob()
+        const resultBlob = await removeBackground(blob)
+        const newSrc = URL.createObjectURL(resultBlob)
+        updateLayer(layerId, { src: newSrc })
+      } catch (error) {
+        console.error("Failed to remove background:", error)
+      }
+    },
+  }))
+)
+
+[FILE_END: src\lib\store\canvasStore.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\store\collaborationStore.ts
+METADATA: Size=2568 bytes | Last_Modified=2025-12-29 05:21:15.047659
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+
+interface Collaborator {
+  id: string
+  name: string
+  color: string
+  cursor: { x: number; y: number }
+}
+
+interface CollaborationState {
+  isCollaborating: boolean
+  roomId: string | null
+  collaborators: Collaborator[]
+  currentUser: Collaborator | null
+
+  // Actions
+  startCollaboration: (roomId: string) => void
+  stopCollaboration: () => void
+  setCollaborators: (collaborators: Collaborator[]) => void
+  updateCurrentUser: (updates: Partial<Collaborator>) => void
+  addCollaborator: (collaborator: Collaborator) => void
+  removeCollaborator: (collaboratorId: string) => void
+  updateCollaboratorCursor: (collaboratorId: string, cursor: { x: number; y: number }) => void
+}
+
+export const useCollaborationStore = create<CollaborationState>()(
+  subscribeWithSelector((set) => ({
+    isCollaborating: false,
+    roomId: null,
+    collaborators: [],
+    currentUser: null,
+
+    startCollaboration: (roomId) => {
+      set((state) => ({
+        ...state,
+        isCollaborating: true,
+        roomId,
+        currentUser: {
+          id: `user_${Math.random().toString(36).substr(2, 9)}`,
+          name: `User ${Math.floor(Math.random() * 1000)}`,
+          color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 50%)`,
+          cursor: { x: 0, y: 0 }
+        }
+      }))
+    },
+
+    stopCollaboration: () => {
+      set((state) => ({
+        ...state,
+        isCollaborating: false,
+        roomId: null,
+        collaborators: [],
+        currentUser: null
+      }))
+    },
+
+    setCollaborators: (collaborators) => {
+      set((state) => ({
+        ...state,
+        collaborators
+      }))
+    },
+
+    updateCurrentUser: (updates) => {
+      set((state) => ({
+        ...state,
+        currentUser: state.currentUser ? { ...state.currentUser, ...updates } : null
+      }))
+    },
+
+    addCollaborator: (collaborator) => {
+      set((state) => ({
+        ...state,
+        collaborators: [...state.collaborators, collaborator]
+      }))
+    },
+
+    removeCollaborator: (collaboratorId) => {
+      set((state) => ({
+        ...state,
+        collaborators: state.collaborators.filter(c => c.id !== collaboratorId)
+      }))
+    },
+
+    updateCollaboratorCursor: (collaboratorId, cursor) => {
+      set((state) => ({
+        ...state,
+        collaborators: state.collaborators.map(c =>
+          c.id === collaboratorId ? { ...c, cursor } : c
+        )
+      }))
+    }
+  }))
+)
+
+[FILE_END: src\lib\store\collaborationStore.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\store\workspaceStore.ts
+METADATA: Size=3405 bytes | Last_Modified=2025-12-29 05:21:15.481859
+================================================================================
+import { create } from 'zustand'
+import { subscribeWithSelector } from 'zustand/middleware'
+
+interface WorkspaceProfile {
+  id: string
+  name: string
+  tools: string[]
+  settings: {
+    gridEnabled: boolean
+    snapToGrid: boolean
+    showGuides: boolean
+    pixelGrid: boolean
+    pressureSensitivity: boolean
+    colorBlending: boolean
+  }
+}
+
+interface WorkspaceState {
+  currentProfile: WorkspaceProfile
+  profiles: WorkspaceProfile[]
+  
+  switchProfile: (profileId: string) => void
+  customizeProfile: (settings: Partial<WorkspaceProfile['settings']>) => void
+  addProfile: (profile: Omit<WorkspaceProfile, 'id'>) => void
+  removeProfile: (profileId: string) => void
+}
+
+const designerMode: WorkspaceProfile = {
+  id: 'designer',
+  name: 'Designer Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image', 'brush', 'eraser', 'eyedropper'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+const artistMode: WorkspaceProfile = {
+  id: 'artist',
+  name: 'Artist Mode',
+  tools: ['select', 'brush', 'eraser', 'eyedropper'],
+  settings: {
+    gridEnabled: false,
+    snapToGrid: false,
+    showGuides: false,
+    pixelGrid: true,
+    pressureSensitivity: true,
+    colorBlending: true
+  }
+}
+
+const brandMode: WorkspaceProfile = {
+  id: 'brand',
+  name: 'Brand Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+const developerMode: WorkspaceProfile = {
+  id: 'developer',
+  name: 'Developer Mode',
+  tools: ['select', 'rectangle', 'circle', 'text', 'image'],
+  settings: {
+    gridEnabled: true,
+    snapToGrid: true,
+    showGuides: true,
+    pixelGrid: false,
+    pressureSensitivity: false,
+    colorBlending: false
+  }
+}
+
+export const useWorkspaceStore = create<WorkspaceState>()(
+  subscribeWithSelector((set, get) => ({
+    currentProfile: designerMode,
+    profiles: [designerMode, artistMode, brandMode, developerMode],
+    
+    switchProfile: (profileId) => {
+      const state = get()
+      const profile = state.profiles.find(p => p.id === profileId)
+      if (profile) {
+        set((state) => ({ ...state, currentProfile: profile }))
+      }
+    },
+    
+    customizeProfile: (settings) => {
+      set((state) => ({
+        ...state,
+        currentProfile: {
+          ...state.currentProfile,
+          settings: {
+            ...state.currentProfile.settings,
+            ...settings
+          }
+        }
+      }))
+    },
+    
+    addProfile: (profile) => {
+      const newProfile = {
+        ...profile,
+        id: Math.random().toString(36).substr(2, 9)
+      }
+      
+      set((state) => ({
+        ...state,
+        profiles: [...state.profiles, newProfile],
+        currentProfile: newProfile
+      }))
+    },
+    
+    removeProfile: (profileId) => {
+      set((state) => {
+        const profiles = state.profiles.filter(p => p.id !== profileId)
+        const currentProfile = profiles[0] || state.currentProfile
+        
+        return {
+          ...state,
+          profiles,
+          currentProfile
+        }
+      })
+    }
+  }))
+)
+
+[FILE_END: src\lib\store\workspaceStore.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: src\lib\utils.ts
+METADATA: Size=3120 bytes | Last_Modified=2025-12-29 05:21:21.875314
+================================================================================
+import { type ClassValue, clsx } from "clsx"
+
+export function cn(...inputs: ClassValue[]) {
+  return clsx(inputs)
+}
+
+export function generateId(): string {
+  return Math.random().toString(36).substr(2, 9)
+}
+
+export function debounce<T extends (...args: Parameters<T>) => ReturnType<T>>(
+  func: T,
+  wait: number
+): (...args: Parameters<T>) => void {
+  let timeout: NodeJS.Timeout | null = null
+
+  return (...args: Parameters<T>) => {
+    if (timeout) {
+      clearTimeout(timeout)
+    }
+
+    timeout = setTimeout(() => {
+      func(...args)
+    }, wait)
+  }
+}
+
+export function throttle<T extends (...args: Parameters<T>) => ReturnType<T>>(
+  func: T,
+  limit: number
+): (...args: Parameters<T>) => void {
+  let inThrottle: boolean
+
+  return (...args: Parameters<T>) => {
+    if (!inThrottle) {
+      func(...args)
+      inThrottle = true
+      setTimeout(() => inThrottle = false, limit)
+    }
+  }
+}
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value))
+}
+
+export function lerp(start: number, end: number, t: number): number {
+  return start * (1 - t) + end * t
+}
+
+export function distance(x1: number, y1: number, x2: number, y2: number): number {
+  return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2))
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes === 0) return '0 Bytes'
+
+  const k = 1024
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+}
+
+export function isValidUrl(string: string): boolean {
+  try {
+    new URL(string)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function getContrastColor(hexColor: string): string {
+  // Convert hex to RGB
+  const r = parseInt(hexColor.substr(1, 2), 16)
+  const g = parseInt(hexColor.substr(3, 2), 16)
+  const b = parseInt(hexColor.substr(5, 2), 16)
+
+  // Calculate luminance
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b
+
+  // Return black or white based on luminance
+  return luminance > 128 ? '#000000' : '#ffffff'
+}
+
+export function downloadFile(content: string, filename: string, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+export function deepClone<T>(obj: T): T {
+  if (obj === null || typeof obj !== 'object') {
+    return obj
+  }
+
+  if (obj instanceof Date) {
+    return new Date(obj.getTime()) as T
+  }
+
+  if (obj instanceof Array) {
+    return obj.map(item => deepClone(item)) as T
+  }
+
+  if (typeof obj === 'object') {
+    const clonedObj = {} as T
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        clonedObj[key] = deepClone(obj[key])
+      }
+    }
+    return clonedObj
+  }
+
+  return obj
+}
+
+[FILE_END: src\lib\utils.ts]
+################################################################################
+
+================================================================================
+FILE_BEGIN: tailwind.config.ts
+METADATA: Size=2075 bytes | Last_Modified=2025-12-29 10:40:54.709404
+================================================================================
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+    content: [
+        "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+        "./src/lib/**/*.{js,ts,jsx,tsx,mdx}",
+    ],
+    theme: {
+        extend: {
+            colors: {
+                "focus-ring": "#C28E5A",
+                background: "hsl(var(--background))",
+                foreground: "hsl(var(--foreground))",
+                card: {
+                    DEFAULT: "hsl(var(--card))",
+                    foreground: "hsl(var(--card-foreground))",
+                },
+                popover: {
+                    DEFAULT: "hsl(var(--popover))",
+                    foreground: "hsl(var(--popover-foreground))",
+                },
+                primary: {
+                    DEFAULT: "hsl(var(--primary))",
+                    foreground: "hsl(var(--primary-foreground))",
+                },
+                secondary: {
+                    DEFAULT: "hsl(var(--secondary))",
+                    foreground: "hsl(var(--secondary-foreground))",
+                },
+                muted: {
+                    DEFAULT: "hsl(var(--muted))",
+                    foreground: "hsl(var(--muted-foreground))",
+                },
+                accent: {
+                    DEFAULT: "hsl(var(--accent))",
+                    foreground: "hsl(var(--accent-foreground))",
+                },
+                destructive: {
+                    DEFAULT: "hsl(var(--destructive))",
+                    foreground: "hsl(var(--destructive-foreground))",
+                },
+                border: "hsl(var(--border))",
+                input: "hsl(var(--input))",
+                ring: "hsl(var(--ring))",
+            },
+            borderRadius: {
+                lg: "var(--radius)",
+                md: "calc(var(--radius) - 2px)",
+                sm: "calc(var(--radius) - 4px)",
+            },
+        },
+    },
+    plugins: [],
+};
+export default config;
+
+[FILE_END: tailwind.config.ts]
+################################################################################

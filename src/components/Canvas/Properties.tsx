@@ -6,7 +6,15 @@ import { HexColorPicker } from 'react-colorful'
 import {
   Trash2,
   Copy,
-  Wand2
+  Wand2,
+  Type,
+  Palette,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Bold,
+  Italic,
+  Underline
 } from 'lucide-react'
 import { Button } from '../UI/Button'
 
@@ -115,6 +123,105 @@ export default function Properties() {
                     )}
                   </div>
                 </div>
+
+                {/* Text Properties */}
+                {selectedLayer.type === 'text' && (
+                  <div className="border-t border-white/10 pt-4">
+                    <h4 className="text-sm font-medium text-gray-300 mb-3">Text Properties</h4>
+                    
+                    <div className="space-y-3">
+                      {/* Font Size */}
+                      <div>
+                        <label className="block text-xs font-medium text-gray-400 mb-1">Font Size</label>
+                        <input
+                          type="number"
+                          value={selectedLayer.fontSize || 24}
+                          onChange={(e) => updateLayer(selectedLayer.id, { fontSize: parseInt(e.target.value) })}
+                          className="w-full px-2 py-1 text-sm border border-white/10 bg-slate-800 text-white rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        />
+                      </div>
+
+                      {/* Font Family */}
+                      <div>
+                        <label className="block text-xs font-medium text-gray-400 mb-1">Font Family</label>
+                        <select
+                          value={selectedLayer.fontFamily || 'Arial'}
+                          onChange={(e) => updateLayer(selectedLayer.id, { fontFamily: e.target.value })}
+                          className="w-full px-2 py-1 text-sm border border-white/10 bg-slate-800 text-white rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        >
+                          <option value="Arial">Arial</option>
+                          <option value="Helvetica">Helvetica</option>
+                          <option value="Times New Roman">Times New Roman</option>
+                          <option value="Georgia">Georgia</option>
+                          <option value="Courier New">Courier New</option>
+                          <option value="Verdana">Verdana</option>
+                        </select>
+                      </div>
+
+                      {/* Text Alignment */}
+                      <div>
+                        <label className="block text-xs font-medium text-gray-400 mb-2">Text Alignment</label>
+                        <div className="flex space-x-1">
+                          <Button
+                            variant={selectedLayer.textAlign === 'left' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => updateLayer(selectedLayer.id, { textAlign: 'left' })}
+                          >
+                            <AlignLeft className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            variant={selectedLayer.textAlign === 'center' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => updateLayer(selectedLayer.id, { textAlign: 'center' })}
+                          >
+                            <AlignCenter className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            variant={selectedLayer.textAlign === 'right' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => updateLayer(selectedLayer.id, { textAlign: 'right' })}
+                          >
+                            <AlignRight className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Text Styling */}
+                      <div>
+                        <label className="block text-xs font-medium text-gray-400 mb-2">Text Styling</label>
+                        <div className="flex space-x-1">
+                          <Button
+                            variant={selectedLayer.fontWeight === 'bold' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => updateLayer(selectedLayer.id, { 
+                              fontWeight: selectedLayer.fontWeight === 'bold' ? 'normal' : 'bold' 
+                            })}
+                          >
+                            <Bold className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            variant={selectedLayer.fontStyle === 'italic' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => updateLayer(selectedLayer.id, { 
+                              fontStyle: selectedLayer.fontStyle === 'italic' ? 'normal' : 'italic' 
+                            })}
+                          >
+                            <Italic className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            variant={selectedLayer.textDecoration === 'underline' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => updateLayer(selectedLayer.id, { 
+                              textDecoration: selectedLayer.textDecoration === 'underline' ? 'none' : 'underline' 
+                            })}
+                          >
+                            <Underline className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-2 pt-2">
                   <Button

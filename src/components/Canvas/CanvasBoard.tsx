@@ -20,7 +20,6 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
   const canvasRef = useRef<HTMLCanvasElement>(null) // This will be the actual canvas DOM element
   const fabricCanvasRef = useCanvasRef(); // This will give us the fabric.Canvas instance from the context.
 
-
   const drawingCanvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   // const fabricCanvasInstanceRef = useRef<fabric.Canvas | null>(null); // Removed, now using fabricCanvasRef
@@ -74,7 +73,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     document.body.appendChild(link);
     document.body.removeChild(link);
   }, [fabricCanvasRef]);
-  
+
   // -- INTERNAL STATE REFS --
   // We use refs for drawing state to avoid re-renders during mouse movements
   const isDrawing = useRef(false);
@@ -113,7 +112,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     // -> Shape Drawing Logic: MouseDown
     canvas.on('mouse:down', (o: fabric.IEvent) => { // Use fabric.IEvent type
       const tool = currentTool
-      if (!['rectangle', 'circle'].includes(tool) || !o.pointer) return // fabric is globally available
+      if (!['rectangle', 'circle', 'text'].includes(tool) || !o.pointer) return // fabric is globally available
 
       isDrawing.current = true
       const pointer = canvas.getPointer(o.e)
@@ -145,6 +144,47 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
           originY: 'top',
           ...commonProps
         })
+      } else if (tool === 'text') {
+        // Create text input overlay
+        const textInput = document.createElement('input');
+        textInput.type = 'text';
+        textInput.value = 'Double-click to edit';
+        textInput.style.position = 'absolute';
+        textInput.style.left = `${pointer.x}px`;
+        textInput.style.top = `${pointer.y}px`;
+        textInput.style.zIndex = '1000';
+        textInput.style.background = 'white';
+        textInput.style.border = '1px solid #ccc';
+        textInput.style.padding = '4px';
+        textInput.style.fontSize = '16px';
+        
+        document.body.appendChild(textInput);
+        textInput.focus();
+        
+        const handleTextComplete = () => {
+          if (textInput.value.trim()) {
+            const textObj = new fabric.Textbox(textInput.value, {
+              left: pointer.x,
+              top: pointer.y,
+              fontSize: 24,
+              fill: brushColor,
+              selectable: true
+            });
+            canvas.add(textObj);
+            addHistory({ action: 'add' });
+          }
+          document.body.removeChild(textInput);
+          isDrawing.current = false;
+        };
+
+        textInput.addEventListener('blur', handleTextComplete);
+        textInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            handleTextComplete();
+          }
+        });
+
+        return; // Exit early for text tool
       }
 
       if (shape) {
@@ -284,6 +324,11 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
       drawingCanvasInstanceRef.current.freeDrawingBrush = new fabric.PencilBrush(drawingCanvasInstanceRef.current)
       drawingCanvasInstanceRef.current.freeDrawingBrush.width = brushSize
       drawingCanvasInstanceRef.current.freeDrawingBrush.color = brushColor
+    } else if (currentTool === 'eraser') {
+      drawingCanvasInstanceRef.current.isDrawingMode = true;
+      drawingCanvasInstanceRef.current.freeDrawingBrush = new fabric.PencilBrush(drawingCanvasInstanceRef.current)
+      drawingCanvasInstanceRef.current.freeDrawingBrush.width = brushSize
+      drawingCanvasInstanceRef.current.freeDrawingBrush.color = '#ffffff' // White for erasing
     } else {
       drawingCanvasInstanceRef.current.isDrawingMode = false;
     }
@@ -295,7 +340,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
       fabricCanvasRef.current.defaultCursor = 'default' 
 
       // -- SHAPE MODES --
-      if (['rectangle', 'circle'].includes(currentTool)) {
+      if (['rectangle', 'circle', 'text'].includes(currentTool)) {
         fabricCanvasRef.current.selection = false 
         fabricCanvasRef.current.defaultCursor = 'crosshair' 
         
@@ -316,7 +361,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
       fabricCanvasRef.current.requestRenderAll() 
     }
   }, [currentTool, brushSize, brushColor, fabricCanvasRef, drawingCanvasInstanceRef])
-  
+
   return (
     <div 
       ref={containerRef}

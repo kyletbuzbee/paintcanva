@@ -1,0 +1,11 @@
+feat: Implement UI improvements, sync logic, and visual polish
+
+This commit introduces several significant UI enhancements and addresses underlying logic for a more refined user experience:
+
+- **Floating Contextual Toolbar:** Implemented a new context-sensitive toolbar at the top of the canvas, which currently activates for the brush tool to control size and color, matching the "Canva" style.
+- **Improved Layout Proportions & Layers Placement:** Refactored the right sidebar's layout in `src/app/page.tsx` and `src/app/editor/page.tsx` to utilize Flexbox, ensuring the "Layers" panel is correctly positioned at the bottom right with a fixed height, as per the design reference.
+- **Enhanced Sync Logic for Canvas Events:** Integrated `path:created` and `object:modified` event listeners into `src/components/Canvas/CanvasBoard.tsx`. These listeners now automatically update the layer list (`addLayer`) and object properties (`updateLayer`) in the UI store, ensuring real-time synchronization with Fabric.js canvas manipulations.
+- **Applied Dark Theme & Glassmorphism Visual Polish:** Updated Tailwind CSS classes across various components (`src/app/layout.tsx`, `src/app/page.tsx`, `src/app/editor/page.tsx`, `src/components/Canvas/Toolbar.tsx`, `src/components/Canvas/Properties.tsx`, `src/components/Canvas/Layers.tsx`, `src/components/layout/Header.tsx`, `src/components/layout/AssetPanel.tsx`) to implement a consistent dark theme with a Glassmorphism aesthetic. This includes changes to backgrounds (`bg-slate-950`, `bg-slate-900`), borders (`border-white/10`), and `lucide-react` icon `strokeWidth={1.5}`.
+- **Resolved Type Errors:** Addressed TypeScript errors related to Fabric.js event types (e.g., `e.path` in `path:created`) and custom properties on `fabric.Object` (e.g., `activeObject.id`) through interface augmentation and type assertions, ensuring a clean build.
+
+These comprehensive changes significantly improve the application's appearance, responsiveness, and core functionality.

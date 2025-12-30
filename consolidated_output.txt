@@ -1,5 +1,5 @@
 CONSOLIDATED PROJECT FILES
-Generated: 2025-12-28 03:48:12
+Generated: 2025-12-29 21:26:54
 Source: .
 Output: consolidated_output.txt
 ================================================================================
@@ -7,50 +7,79 @@ Output: consolidated_output.txt
 PROJECT TREE:
 .
 ├── .gitignore
+├── .qodo
+│   ├── agents
+│   └── workflows
+├── .vscode
+│   └── settings.json
 ├── CONTEXT.md
 ├── CONTRIBUTING.md
 ├── IMPLEMENTATION_PLAN.md
+├── PERFORMANCE_OPTIMIZATION_SUMMARY.md
 ├── README.md
 ├── SETUP.md
+├── ai_logic_review
+│   ├── css_logic_group.txt
+│   ├── html_logic_group.txt
+│   ├── js_logic_group.txt
+│   ├── json_logic_group.txt
+│   ├── md_logic_group.txt
+│   ├── py_logic_group.txt
+│   ├── ts_logic_group.txt
+│   └── yml_logic_group.txt
 ├── bun.lock
+├── cleanup.ps1
 ├── code-review.py
+├── code-reviewer.py
 ├── consolidated_output.txt
 ├── conversion_summary.txt
 ├── eslint.config.mjs
 ├── next-env.d.ts
 ├── next.config.ts
+├── npm.ps1
 ├── package-lock.json
 ├── package.json
+├── paintcanva.code-workspace
 ├── postcss.config.mjs
 ├── src
 │   ├── app
 │   │   ├── editor
+│   │   │   ├── optimized-page.tsx
+│   │   │   └── page.tsx
 │   │   ├── favicon.ico
 │   │   ├── globals.css
 │   │   ├── layout.tsx
 │   │   └── page.tsx
 │   ├── components
 │   │   ├── Canvas
-│   │   │   ├── Canvas.tsx
 │   │   │   ├── CanvasBoard.tsx
+│   │   │   ├── ContextualToolbar.tsx
 │   │   │   ├── Layers.tsx
 │   │   │   ├── Properties.tsx
-│   │   │   └── Toolbar.tsx
-│   │   └── UI
-│   │       ├── Button.tsx
-│   │       └── Card.tsx
+│   │   │   ├── Toolbar.tsx
+│   │   │   └── VirtualizedLayers.tsx
+│   │   ├── UI
+│   │   │   ├── Button.tsx
+│   │   │   └── Card.tsx
+│   │   └── layout
+│   │       ├── AssetPanel.tsx
+│   │       └── Header.tsx
 │   └── lib
 │       ├── ai
 │       │   └── detection.ts
 │       ├── canvasContext.tsx
 │       ├── collaboration
 │       │   └── yjs.ts
+│       ├── performance-benchmark.ts
+│       ├── performance.ts
 │       ├── store
 │       │   ├── canvasStore.ts
 │       │   ├── collaborationStore.ts
 │       │   └── workspaceStore.ts
 │       └── utils.ts
 ├── tailwind.config.ts
+├── temp
+│   └── commit_message.txt
 ├── tsconfig.json
 ├── tsconfig.tsbuildinfo
 └── workflows
@@ -59,9 +88,20 @@ PROJECT TREE:
 ================================================================================
 
 ================================================================================
+FILE: .vscode\settings.json
+SIZE: 135 bytes
+MODIFIED: 2025-12-29 05:16:40
+================================================================================
+{
+    "editor.formatOnSave": false,
+    "files.autoSave": "afterDelay",
+    "editor.defaultFormatter": "Jota0222.multi-formatter"
+}
+
+--------------------------------------------------------------------------------
 FILE: next-env.d.ts
 SIZE: 257 bytes
-MODIFIED: 2025-12-28 03:38:12
+MODIFIED: 2025-12-29 21:26:09
 ================================================================================
 /// <reference types="next" />
 /// <reference types="next/image-types/global" />
@@ -147,9 +187,136 @@ MODIFIED: 2025-12-28 03:47:31
 
 
 --------------------------------------------------------------------------------
+FILE: src\app\editor\optimized-page.tsx
+SIZE: 2066 bytes
+MODIFIED: 2025-12-29 13:19:39
+================================================================================
+'use client'
+
+import dynamic from 'next/dynamic'
+import { Toolbar } from '@/components/Canvas/Toolbar'
+import Properties from '@/components/Canvas/Properties'
+import { Layers } from '@/components/Canvas/Layers'
+import { CanvasProvider } from '@/lib/canvasContext'
+import { Toaster } from 'react-hot-toast'
+
+const CanvasBoard = dynamic(() => import('@/components/Canvas/CanvasBoard'), {
+    ssr: false,
+    loading: () => (
+        <div className="flex items-center justify-center min-h-screen">
+            <div className="text-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+                <p className="mt-4 text-gray-600">Loading optimized editor...</p>
+            </div>
+        </div>
+    )
+})
+
+export default function OptimizedEditorPage() {
+  return (
+    <CanvasProvider>
+          <div className="flex h-screen bg-gray-50 dark:bg-gray-900 overflow-hidden">
+            {/* Left Sidebar */}
+            <div className="w-16 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col z-10">
+              <Toolbar />
+            </div>
+
+            {/* Main Canvas Area */}
+            <div className="flex-1 relative">
+              <CanvasBoard /> 
+            </div>
+
+            {/* Right Sidebar */}
+            <div className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col z-10">
+              <div className="flex-1 overflow-y-auto">
+                <Properties />
+              </div>
+              <div className="border-t border-gray-200 dark:border-gray-700 h-1/3 min-h-[200px]">
+                <Layers />
+              </div>
+            </div>
+          </div>
+          <Toaster 
+            position="bottom-right"
+            toastOptions={{
+              duration: 4000,
+              style: {
+                background: '#363636',
+                color: '#fff',
+              },
+            }}
+          />
+      </CanvasProvider>
+  )
+}
+
+--------------------------------------------------------------------------------
+FILE: src\app\editor\page.tsx
+SIZE: 2170 bytes
+MODIFIED: 2025-12-29 21:17:59
+================================================================================
+'use client'
+
+import dynamic from 'next/dynamic'
+import { DndProvider } from 'react-dnd'
+import { HTML5Backend } from 'react-dnd-html5-backend'
+import { AssetPanel } from '@/components/layout/AssetPanel'
+import Properties from '@/components/Canvas/Properties'
+import { Layers } from '@/components/Canvas/Layers'
+// import { CanvasProvider } from '@/lib/canvasContext' // Removed
+import { Toaster } from 'react-hot-toast'
+import { Header } from '@/components/layout/Header'
+import { ContextualToolbar } from '@/components/Canvas/ContextualToolbar'
+
+const CanvasBoard = dynamic(() => import('@/components/Canvas/CanvasBoard'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center w-full h-full">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    </div>
+  )
+})
+
+export default function EditorPage() {
+  return (
+    <DndProvider backend={HTML5Backend}>
+      {/* <CanvasProvider> */} {/* Removed */}
+        <div className="flex flex-col h-screen bg-gray-100 dark:bg-gray-900">
+          <Header />
+          <div className="flex flex-1 overflow-hidden">
+            {/* Left Sidebar */}
+            <div className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col z-10">
+              <AssetPanel />
+            </div>
+
+            {/* Main Workspace */}
+            <main className="flex-1 flex items-center justify-center overflow-hidden bg-gray-50 dark:bg-gray-800/50 relative">
+              <ContextualToolbar />
+              <CanvasBoard />
+            </main>
+
+            {/* Right Sidebar */}
+            <div className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col z-10">
+              <div className="flex-1 overflow-y-auto">
+                <Properties />
+              </div>
+              <div className="border-t border-gray-200 dark:border-gray-700 h-1/3 min-h-[200px]">
+                <Layers />
+              </div>
+            </div>
+          </div>
+        </div>
+        <Toaster position="bottom-right" />
+      {/* </CanvasProvider> */} {/* Removed */}
+    </DndProvider>
+  )
+}
+
+
+--------------------------------------------------------------------------------
 FILE: src\app\globals.css
-SIZE: 2834 bytes
-MODIFIED: 2025-12-28 03:34:11
+SIZE: 2969 bytes
+MODIFIED: 2025-12-29 10:39:29
 ================================================================================
 @import "tailwindcss";
 
@@ -198,7 +365,7 @@ MODIFIED: 2025-12-28 03:34:11
   --ring: 224.3 76.3% 94.1%;
 }
 
-@theme {
+:root {
   --font-sans: var(--font-inter);
 }
 
@@ -223,37 +390,44 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-gray-100 dark:bg-gray-800;
+  background-color: #f3f4f6;
+  background-color: theme('colors.gray.100');
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+  background-color: #9ca3af;
+  background-color: theme('colors.gray.300');
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-400 dark:bg-gray-500;
+  background-color: #6b7280;
+  background-color: theme('colors.gray.400');
 }
 
 /* Canvas-specific styles */
 .canvas-container {
-  @apply relative w-full h-full;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .fabric-canvas-container {
-  @apply w-full h-full;
+  width: 100%;
+  height: 100%;
 }
 
 /* Tool-specific styles */
 .tool-brush {
-  @apply cursor-crosshair;
+  cursor: crosshair;
 }
 
 .tool-select {
-  @apply cursor-default;
+  cursor: default;
 }
 
 .tool-eraser {
-  @apply cursor-cell;
+  cursor: cell;
 }
 
 /* Animation classes */
@@ -289,11 +463,13 @@ body {
 
 --------------------------------------------------------------------------------
 FILE: src\app\layout.tsx
-SIZE: 585 bytes
-MODIFIED: 2025-12-27 22:37:08
+SIZE: 645 bytes
+MODIFIED: 2025-12-29 12:48:09
 ================================================================================
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+// CSS import - TypeScript may not recognize CSS modules
+
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'] })
@@ -319,412 +495,509 @@ export default function RootLayout({
 
 --------------------------------------------------------------------------------
 FILE: src\app\page.tsx
-SIZE: 112 bytes
-MODIFIED: 2025-12-28 03:22:41
-================================================================================
-import { redirect } from 'next/navigation'
-
-export default function HomePage() {
-    redirect('/editor')
-}
-
-
---------------------------------------------------------------------------------
-FILE: src\components\Canvas\Canvas.tsx
-SIZE: 3545 bytes
-MODIFIED: 2025-12-28 02:28:49
+SIZE: 2289 bytes
+MODIFIED: 2025-12-29 21:20:48
 ================================================================================
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
-import { fabric } from 'fabric'
-import { useCanvasStore, Layer } from '@/lib/store/canvasStore'
-import { nanoid } from 'nanoid'
+import dynamic from 'next/dynamic'
+import { Toolbar } from '@/components/Canvas/Toolbar'
+import Properties from '@/components/Canvas/Properties'
+import { Layers } from '@/components/Canvas/Layers'
+import { Toaster } from 'react-hot-toast'
+import { CanvasProvider } from '@/lib/canvasContext'
 
-// This is the core component that renders the Fabric.js canvas.
-const Canvas = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const fabricCanvasRef = useRef<fabric.Canvas | null>(null)
+// Dynamic Import for the Canvas Engine to avoid SSR issues with Fabric.js
+const Canvas = dynamic(() => import('@/components/Canvas/CanvasBoard'), {
+    ssr: false,
+    loading: () => (
+        <div className="flex-1 bg-gray-100 dark:bg-gray-900 flex items-center justify-center text-gray-400">
+            Initializing Engine...
+        </div>
+    ),
+})
+
+export default function EditorPage() {
+    return (
+        <CanvasProvider>
+            <main className="flex h-screen w-full bg-gray-50 dark:bg-gray-900 overflow-hidden">
+                {/* Left Sidebar - Tools */}
+                <aside className="z-10 w-16 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full shadow-sm">
+                    <Toolbar />
+                </aside>
+
+                {/* Main Canvas Area */}
+                <section className="flex-1 relative flex flex-col h-full overflow-hidden">
+                    {/* Canvas is now a direct child here */}
+                    <Canvas />
+                </section>
+
+                {/* Right Sidebar - Properties & Layers */}
+                <aside className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col h-full z-10 overflow-hidden">
+                    <div className="flex-1 overflow-y-auto">
+                        <Properties />
+                    </div>
+                    <div className="border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                        <Layers />
+                    </div>
+                </aside>
+            </main>
+
+            <Toaster
+                position="top-right"
+                toastOptions={{
+                    duration: 4000,
+                    style: {
+                        background: '#363636',
+                        color: '#fff',
+                    },
+                }}
+            />
+        </CanvasProvider>
+    )
+}
+
+--------------------------------------------------------------------------------
+FILE: src\components\Canvas\CanvasBoard.tsx
+SIZE: 10780 bytes
+MODIFIED: 2025-12-29 21:26:48
+================================================================================
+'use client'
+
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { useCanvasStore } from '@/lib/store/canvasStore'
+import { useCollaborationStore } from '@/lib/store/collaborationStore'
+import { initCollaboration } from '@/lib/collaboration/yjs'
+import { useCanvasRef } from '@/lib/canvasContext' // Import useCanvasRef
+import { fabric } from 'fabric' // Import fabric for type information
+
+interface CanvasBoardProps {
+  width?: number
+  height?: number
+}
+
+export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null) // This will be the actual canvas DOM element
+  const fabricCanvasRef = useCanvasRef(); // This will give us the fabric.Canvas instance from the context.
+
+
+  const drawingCanvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  // const fabricCanvasInstanceRef = useRef<fabric.Canvas | null>(null); // Removed, now using fabricCanvasRef
+  const [drawingCanvas, setDrawingCanvas] = useState<fabric.Canvas | null>(null) // Use fabric.Canvas type
+  const drawingCanvasInstanceRef = useRef<fabric.Canvas | null>(null); // New ref for the drawing canvas instance
 
-  // Get state and actions from our Zustand store
+  // -- STORE CONNECTIONS --
   const {
-    width,
-    height,
-    backgroundColor,
     currentTool,
-    brushColor,
     brushSize,
+    brushColor,
     fillColor,
-    layers,
-    setLayers,
-    setSelectedLayerId,
-    addLayer,
-  } = useCanvasStore()
+    addHistory,
+  } = useCanvasStore();
+  
+  const { isCollaborating, collaborators } = useCollaborationStore();
 
-  // Effect to initialize the canvas and handle resizing
-  useEffect(() => {
-    if (!canvasRef.current || !containerRef.current) return
+  // This is the new exportCanvas function that will be passed to the store
+  const exportCanvas = useCallback((format: 'png' | 'jpeg' | 'svg') => {
+    if (!fabricCanvasRef.current) return; // Use fabricCanvasRef
 
-    const canvasElement = canvasRef.current
-    const container = containerRef.current
+    let dataUrl: string;
+    let filename: string;
 
-    // Initialize Fabric canvas
-    const fabricCanvas = new fabric.Canvas(canvasElement, {
-      width: container.clientWidth,
-      height: container.clientHeight,
-      backgroundColor,
-      fireRightClick: true,
-      stopContextMenu: true,
-    })
-    fabricCanvasRef.current = fabricCanvas
-
-    // Handle canvas events
-    fabricCanvas.on('selection:created', (e) => {
-      if (e.target) {
-        setSelectedLayerId(e.target.data.id)
-      }
-    })
-
-    fabricCanvas.on('selection:updated', (e) => {
-        if (e.target) {
-            setSelectedLayerId(e.target.data.id)
-        }
-    })
-
-    fabricCanvas.on('selection:cleared', () => {
-      setSelectedLayerId(null)
-    })
-
-    fabricCanvas.on('object:modified', (e) => {
-      // This is where we would update the layer's properties in the store
-      // For now, we'll just log it
-      if (e.target) {
-        console.log('Object modified:', e.target.data.id)
-      }
-    })
-
-    // Handle resize
-    const resizeObserver = new ResizeObserver((entries) => {
-      const { width, height } = entries[0].contentRect
-      fabricCanvas.setWidth(width)
-      fabricCanvas.setHeight(height)
-      fabricCanvas.renderAll()
-    })
-    resizeObserver.observe(container)
-
-    // Cleanup
-    return () => {
-      resizeObserver.disconnect()
-      fabricCanvas.dispose()
+    switch (format) {
+      case 'svg':
+        dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fabricCanvasRef.current.toSVG())}`;
+        filename = `canvas.${format}`;
+        break;
+      case 'jpeg':
+        dataUrl = fabricCanvasRef.current.toDataURL({
+          format: 'jpeg',
+          quality: 0.8,
+        });
+        filename = `canvas.${format}`;
+        break;
+      case 'png':
+      default:
+        dataUrl = fabricCanvasRef.current.toDataURL({
+          format: 'png',
+        });
+        filename = `canvas.${format}`;
+        break;
     }
-  }, [backgroundColor, setSelectedLayerId])
 
-  // Effect to handle tool changes
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    document.body.removeChild(link);
+  }, [fabricCanvasRef]);
+  
+  // -- INTERNAL STATE REFS --
+  // We use refs for drawing state to avoid re-renders during mouse movements
+  const isDrawing = useRef(false);
+  const startPoint = useRef({ x: 0, y: 0 });
+  const activeObject = useRef<fabric.Object | null>(null); // Use fabric.Object type
+
+  // 3. Define Event Listeners
+  const setupCanvasEvents = useCallback((canvas: fabric.Canvas) => { // Use fabric.Canvas type
+    
+    // -> Selection Sync (Fixes Properties Panel)
+    const handleSelection = () => {
+      // Selection handling would go here if needed
+    }
+    canvas.on('selection:created', handleSelection)
+    canvas.on('selection:updated', handleSelection)
+    canvas.on('selection:cleared', handleSelection)
+
+    // -> History Sync
+    canvas.on('object:modified', () => addHistory({ action: 'modify' }))
+    canvas.on('path:created', () => {
+      if (currentTool === 'brush' && drawingCanvas && fabricCanvasRef.current) { 
+        // Flatten the drawing canvas into an image and add it to the main canvas
+        const dataURL = drawingCanvas.toDataURL(); 
+        fabric.Image.fromURL(dataURL, (img: fabric.Image) => { 
+          if (fabricCanvasRef.current) { 
+            fabricCanvasRef.current.add(img); 
+          }
+          drawingCanvas.clear(); 
+        });
+      }
+      addHistory({ action: 'add' })
+    })
+
+    // -> Shape Drawing Logic: MouseDown
+    canvas.on('mouse:down', (o: fabric.IEvent) => { // Use fabric.IEvent type
+      const tool = currentTool
+      if (!['rectangle', 'circle'].includes(tool) || !o.pointer) return // fabric is globally available
+
+      isDrawing.current = true
+      const pointer = canvas.getPointer(o.e)
+      startPoint.current = { x: pointer.x, y: pointer.y }
+
+      let shape: fabric.Object | null = null; // Use fabric.Object type
+      const commonProps = {
+        fill: fillColor || 'transparent',
+        stroke: brushColor || '#000',
+        strokeWidth: 2,
+        selectable: false, // Initially false until finished drawing
+        evented: false
+      }
+
+      if (tool === 'rectangle') {
+        shape = new fabric.Rect({
+          left: pointer.x,
+          top: pointer.y,
+          width: 0,
+          height: 0,
+          ...commonProps
+        })
+      } else if (tool === 'circle') {
+        shape = new fabric.Circle({
+          left: pointer.x,
+          top: pointer.y,
+          radius: 0,
+          originX: 'left',
+          originY: 'top',
+          ...commonProps
+        })
+      }
+
+      if (shape) {
+        activeObject.current = shape
+        canvas.add(shape)
+      }
+    })
+
+    // -> Shape Drawing Logic: MouseMove
+    canvas.on('mouse:move', (o: fabric.IEvent) => { // Use fabric.IEvent type
+      if (!isDrawing.current || !activeObject.current) return // fabric is globally available
+      
+      const pointer = canvas.getPointer(o.e)
+      const start = startPoint.current
+      const shape = activeObject.current
+
+      if (shape instanceof fabric.Rect) {
+        // Handle negative width/height (drawing backwards/upwards)
+        const left = Math.min(start.x, pointer.x)
+        const top = Math.min(start.y, pointer.y)
+        const width = Math.abs(pointer.x - start.x)
+        const height = Math.abs(pointer.y - start.y)
+        
+        shape.set({ left, top, width, height })
+      } else if (shape instanceof fabric.Circle) {
+        const circleShape = shape as fabric.Circle; // Assert type
+        const radius = Math.sqrt(
+          Math.pow(pointer.x - start.x, 2) + Math.pow(pointer.y - start.y, 2)
+        ) / 2
+        
+        // Adjust origin to keep circle under mouse
+        const left = Math.min(start.x, pointer.x)
+        const top = Math.min(start.y, pointer.y)
+        
+        circleShape.set({ radius, left, top }) // Use circleShape
+      }
+      canvas.renderAll()
+    })
+
+    // -> Shape Drawing Logic: MouseUp
+    canvas.on('mouse:up', () => {
+      if (isDrawing.current) {
+        isDrawing.current = false
+        if (activeObject.current) {
+          activeObject.current.setCoords()
+          addHistory({ action: 'add' })
+          
+          // Optional: Auto-switch back to select tool after drawing
+          // setCurrentTool('select')
+          
+          activeObject.current = null
+        }
+      }
+    })
+  }, [addHistory, currentTool, fillColor, brushColor, drawingCanvas, fabricCanvasRef]);
+
+  // 1. Initialize Canvas
   useEffect(() => {
-    const canvas = fabricCanvasRef.current
-    if (!canvas) return
+    // Only initialize if fabric is loaded and refs are available
+    if (!canvasRef.current || !drawingCanvasRef.current) return; 
+
+    // Important: fabric.Canvas needs the DOM element, not the ref object itself for its first argument
+    const mainCanvasElement = canvasRef.current;
+    const drawingCanvasElement = drawingCanvasRef.current;
+
+    const canvas = new fabric.Canvas(mainCanvasElement, {
+      width,
+      height,
+      backgroundColor: '#ffffff',
+      selection: true,
+      preserveObjectStacking: true,
+    });
+
+    const dCanvas = new fabric.Canvas(drawingCanvasElement, {
+      width,
+      height,
+      isDrawingMode: true,
+    });
+
+    fabricCanvasRef.current = canvas; // Store fabric.Canvas instance
+    setDrawingCanvas(dCanvas);
+    drawingCanvasInstanceRef.current = dCanvas; // Set the ref for the drawing canvas
+
+
+    // Initialize Collaboration (YJS)
+    if (isCollaborating) {
+      initCollaboration(canvas);
+    }
+
+    // Attach Event Listeners
+    setupCanvasEvents(canvas);
+
+    return () => {
+      canvas.dispose();
+      dCanvas.dispose();
+    };
+  }, [width, height, isCollaborating, setupCanvasEvents, fabricCanvasRef]); // No fabric dependency here, as it's globally imported
+
+  useEffect(() => {
+    if (fabricCanvasRef.current) { // Depend on fabricCanvasRef.current
+      useCanvasStore.setState({ exportCanvas });
+    }
+  }, [exportCanvas, fabricCanvasRef]);
+  
+  // 2. Sync Tools & Properties (The "Wiring")
+  useEffect(() => {
+    if (!fabricCanvasRef.current || !drawingCanvas) return // No fabric dependency here, as it's globally imported
 
     if (currentTool === 'brush') {
-      canvas.isDrawingMode = true
-      canvas.freeDrawingBrush.color = brushColor
-      canvas.freeDrawingBrush.width = brushSize
+      drawingCanvas.isDrawingMode = true;
+      drawingCanvas.freeDrawingBrush = new fabric.PencilBrush(drawingCanvas)
+      drawingCanvas.freeDrawingBrush.width = brushSize
+      drawingCanvas.freeDrawingBrush.color = brushColor
     } else {
-      canvas.isDrawingMode = false
+      drawingCanvas.isDrawingMode = false;
     }
 
-    if (currentTool === 'rect') {
-      const rect = new fabric.Rect({
-        left: 100,
-        top: 100,
-        fill: fillColor,
-        width: 200,
-        height: 100,
-        data: { id: nanoid() }, // Assign a unique ID
-      })
-      canvas.add(rect)
-      canvas.setActiveObject(rect)
+    // Reset standard modes
+    if (fabricCanvasRef.current) { // Null check
+      fabricCanvasRef.current.isDrawingMode = false 
+      fabricCanvasRef.current.selection = true 
+      fabricCanvasRef.current.defaultCursor = 'default' 
 
-      // Add to store
-      const newLayer: Layer = {
-        id: rect.data.id,
-        name: `Rectangle ${layers.length + 1}`,
-        type: 'rect',
-        visible: true,
-        opacity: rect.opacity || 1,
-        fill: rect.fill as string,
+      // -- SHAPE MODES --
+      if (['rectangle', 'circle'].includes(currentTool)) {
+        fabricCanvasRef.current.selection = false 
+        fabricCanvasRef.current.defaultCursor = 'crosshair' 
+        
+        // Make existing objects unselectable while drawing to prevent accidental drags
+        fabricCanvasRef.current.getObjects().forEach((obj: fabric.Object) => { 
+          obj.selectable = false
+          obj.evented = false
+        })
       }
-      addLayer(newLayer)
-      useCanvasStore.setState({ currentTool: 'select' }) // Switch back to select tool
-    }
-  }, [currentTool, brushColor, brushSize, fillColor, addLayer, layers.length])
+      // -- SELECT MODE --
+      else if (currentTool === 'select') {
+        fabricCanvasRef.current.getObjects().forEach((obj: fabric.Object) => { 
+          obj.selectable = true
+          obj.evented = true
+        })
+      }
 
+      fabricCanvasRef.current.requestRenderAll() 
+    }
+  }, [drawingCanvas, currentTool, brushSize, brushColor, fabricCanvasRef])
+  
   return (
-    <div ref={containerRef} className="relative w-full h-full">
-      <canvas ref={canvasRef} />
+    <div 
+      ref={containerRef}
+      className="relative w-full h-full bg-gray-50 dark:bg-gray-900 overflow-hidden"
+    >
+      <canvas 
+        ref={canvasRef} 
+        className="absolute inset-0 outline-none"
+      />
+      <canvas
+        ref={drawingCanvasRef}
+        className="absolute inset-0 outline-none"
+      />
+      
+      {/* Collaborator Cursors Overlay */}
+      {collaborators.map((c) => (
+        <div
+          key={c.id}
+          className="absolute w-4 h-4 pointer-events-none z-50 transition-all duration-75 ease-out"
+          style={{ left: c.cursor.x, top: c.cursor.y }}
+        >
+          <div className="w-3 h-3 rounded-full border border-white shadow-sm" style={{ backgroundColor: c.color }} />
+          <span className="absolute left-4 top-0 bg-black/80 text-white text-[10px] px-1.5 rounded whitespace-nowrap">
+            {c.name}
+          </span>
+        </div>
+      ))}
     </div>
   )
 }
 
-export default Canvas
-
-
 --------------------------------------------------------------------------------
-FILE: src\components\Canvas\CanvasBoard.tsx
-SIZE: 8837 bytes
-MODIFIED: 2025-12-28 02:44:59
+FILE: src\components\Canvas\ContextualToolbar.tsx
+SIZE: 3396 bytes
+MODIFIED: 2025-12-29 21:24:04
 ================================================================================
-import React, { useEffect, useCallback } from 'react';
-import { fabric } from 'fabric';
-import { useCanvasRef } from '../../lib/canvasContext';
-import { useCanvasStore, LayerType } from '../../lib/store/canvasStore';
+import React from 'react';
+import { useCanvasStore } from '@/lib/store/canvasStore';
+import { AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
+import { Button } from '../UI/Button';
 
-interface CanvasBoardProps {
-    width?: number;
-    height?: number;
-}
+export const ContextualToolbar: React.FC = () => {
+  const { 
+    currentTool, 
+    selectedLayerId, 
+    layers,
+    brushSize,
+    brushColor,
+    setBrushSize,
+    updateLayer,
+  } = useCanvasStore();
 
-const CanvasBoard: React.FC<CanvasBoardProps> = ({ width = 800, height = 600 }) => {
-    const canvasRef = useCanvasRef();
-    const { addLayer, setSelectedLayerId, updateLayer, currentTool, brushSize, brushColor } = useCanvasStore();
+  const selectedLayer = layers.find(layer => layer.id === selectedLayerId);
 
-    const initCanvas = useCallback(() => {
-        const canvas = new fabric.Canvas('canvas', {
-            selection: true,
-            uniformScaling: false,
-            width,
-            height,
-        });
+  const renderContent = () => {
+    if (selectedLayer) {
+      switch (selectedLayer.type) {
+        case 'text':
+          return (
+            <div className="flex items-center space-x-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Font Size
+                </label>
+                <input
+                  type="number"
+                  value={selectedLayer.fontSize || 24}
+                  onChange={(e) => updateLayer(selectedLayer.id, { fontSize: parseInt(e.target.value) })}
+                  className="w-20"
+                />
+              </div>
+              <div className="flex items-center space-x-1">
+                <Button variant="ghost" onClick={() => updateLayer(selectedLayer.id, { textAlign: 'left' })}>
+                  <AlignLeft className="w-5 h-5" />
+                </Button>
+                <Button variant="ghost" onClick={() => updateLayer(selectedLayer.id, { textAlign: 'center' })}>
+                  <AlignCenter className="w-5 h-5" />
+                </Button>
+                <Button variant="ghost" onClick={() => updateLayer(selectedLayer.id, { textAlign: 'right' })}>
+                  <AlignRight className="w-5 h-5" />
+                </Button>
+              </div>
+            </div>
+          );
+        case 'image':
+          return <div>Image properties</div>;
+        default:
+          return <div>Object properties</div>;
+      }
+    }
 
-        canvasRef.current = canvas;
-
-        // Event listeners for two-way sync
-        canvas.on('object:added', (e) => {
-            if (!e.target) return;
-            const obj = e.target as fabric.Object & { id?: string; name?: string };
-            addLayer({
-                id: obj.id || Math.random().toString(36).substr(2, 9),
-                type: (obj.type as LayerType) || 'rect',
-                name: obj.name || 'Unnamed Layer',
-                visible: obj.visible !== false,
-                opacity: obj.opacity || 1,
-                fill: (obj as any).fill || '#000000',
-                stroke: (obj as any).stroke || '#000000',
-                strokeWidth: (obj as any).strokeWidth || 1,
-                x: obj.left || 0,
-                y: obj.top || 0,
-                rotation: obj.angle || 0,
-            });
-        });
-
-        canvas.on('selection:created', (e) => {
-            if (e.selected && e.selected.length > 0) {
-                const obj = e.selected[0] as fabric.Object & { id?: string };
-                setSelectedLayerId(obj.id || null);
-            }
-        });
-
-        canvas.on('selection:cleared', () => {
-            setSelectedLayerId(null);
-        });
-
-        canvas.on('object:modified', (e) => {
-            if (e.target) {
-                const obj = e.target as fabric.Object & { id?: string };
-                updateLayer(obj.id || '', {
-                    visible: obj.visible !== false,
-                });
-            }
-        });
-
-        canvas.on('object:removed', (e) => {
-            if (e.target) {
-                // Remove from store would need a removeLayer action
-            }
-        });
-
-        canvas.on('path:created', (e) => {
-            const pathEvent = e as fabric.IEvent<MouseEvent> & { path?: fabric.Path & { id?: string } };
-            if (pathEvent.path) {
-                pathEvent.path.id = pathEvent.path.id || Math.random().toString(36).substr(2, 9);
-                addLayer({
-                    id: pathEvent.path.id || '',
-                    name: 'Paint Layer',
-                    type: 'path',
-                    visible: true,
-                    opacity: 1,
-                });
-            }
-        });
-
-        return canvas;
-    }, [addLayer, setSelectedLayerId, updateLayer, width, height]);
-
-    useEffect(() => {
-        const canvas = initCanvas();
-
-        const handleResize = () => {
-            if (canvasRef.current) {
-                canvasRef.current.setDimensions({
-                    width: window.innerWidth,
-                    height: window.innerHeight,
-                });
-                canvasRef.current.requestRenderAll();
-            }
-        };
-
-        // Add drag and drop functionality
-        const handleDrop = (e: DragEvent) => {
-            e.preventDefault();
-            if (!canvas) return;
-
-            const files = e.dataTransfer?.files;
-            if (!files || files.length === 0) return;
-
-            Array.from(files).forEach((file) => {
-                if (file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = (event) => {
-                        const dataURL = event.target?.result as string;
-                        fabric.Image.fromURL(dataURL, (img) => {
-                            // Scale image to fit within canvas bounds
-                            const maxWidth = canvas.getWidth() * 0.8;
-                            const maxHeight = canvas.getHeight() * 0.8;
-
-                            if (img.width! > maxWidth || img.height! > maxHeight) {
-                                const scaleX = maxWidth / img.width!;
-                                const scaleY = maxHeight / img.height!;
-                                const scale = Math.min(scaleX, scaleY);
-                                img.scale(scale);
-                            }
-
-                            // Position image at drop location
-                            const pointer = canvas.getPointer(e);
-                            img.set({
-                                left: pointer.x - img.getScaledWidth() / 2,
-                                top: pointer.y - img.getScaledHeight() / 2,
-                            });
-
-                            canvas.add(img);
-                            canvas.setActiveObject(img);
-                            canvas.requestRenderAll();
-                        });
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-        };
-
-        const handleDragOver = (e: DragEvent) => {
-            e.preventDefault();
-        };
-
-        // Attach event listeners to canvas container
-        const canvasContainer = document.getElementById('canvas')?.parentElement;
-        if (canvasContainer) {
-            canvasContainer.addEventListener('drop', handleDrop);
-            canvasContainer.addEventListener('dragover', handleDragOver);
-        }
-
-        window.addEventListener('resize', handleResize);
-
-        return () => {
-            window.removeEventListener('resize', handleResize);
-            if (canvasContainer) {
-                canvasContainer.removeEventListener('drop', handleDrop);
-                canvasContainer.removeEventListener('dragover', handleDragOver);
-            }
-            if (canvasRef.current) {
-                canvasRef.current.dispose();
-            }
-        };
-    }, [initCanvas]);
-
-    // Update canvas mode based on current tool
-    useEffect(() => {
-        if (canvasRef.current) {
-            if (currentTool === 'brush') {
-                canvasRef.current.isDrawingMode = true;
-                const brush = new fabric.PencilBrush(canvasRef.current);
-                brush.color = brushColor;
-                brush.width = brushSize;
-                canvasRef.current.freeDrawingBrush = brush;
-            } else {
-                canvasRef.current.isDrawingMode = false;
-            }
-        }
-    }, [currentTool, brushSize, brushColor]);
-
-    const handleDrop = useCallback((e: React.DragEvent) => {
-        e.preventDefault();
-        const files = e.dataTransfer.files;
-        if (files.length > 0 && canvasRef.current) {
-            const file = files[0];
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const dataURL = event.target?.result as string;
-                const id = Math.random().toString(36).substr(2, 9);
-                fabric.Image.fromURL(dataURL, (img) => {
-                    img.set({
-                        left: e.clientX - 100, // Offset to center
-                        top: e.clientY - 100,
-                    });
-                    (img as any).id = id;
-                    canvasRef.current?.add(img);
-                    canvasRef.current?.setActiveObject(img);
-
-                    // Add to store
-                    addLayer({
-                        id,
-                        name: `Image ${file.name}`,
-                        type: 'image',
-                        visible: true,
-                        opacity: 1,
-                    });
-                });
-            };
-            reader.readAsDataURL(file);
-        }
-    }, [addLayer]);
-
-    const handleDragOver = useCallback((e: React.DragEvent) => {
-        e.preventDefault();
-    }, []);
-
-    return (
-        <div
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100vw',
-                height: '100vh',
-                zIndex: 1,
-            }}
-        >
-            <canvas
-                id="canvas"
-                style={{
-                    width: '100vw',
-                    height: '100vh',
+    switch (currentTool) {
+      case 'brush':
+        return (
+          <div className="flex items-center space-x-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Brush Size
+              </label>
+              <input
+                type="range"
+                min="1"
+                max="50"
+                value={brushSize}
+                onChange={(e) => setBrushSize(parseInt(e.target.value))}
+                className="w-32"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Brush Color
+              </label>
+              <div className="w-8 h-8 rounded border-2 border-gray-300 dark:border-gray-600 cursor-pointer shadow-sm"
+                style={{ backgroundColor: brushColor }}
+                onClick={() => {
+                  // This should open a color picker popover
                 }}
-            />
-        </div>
-    );
-};
+              />
+            </div>
+          </div>
+        );
+      case 'select':
+        return null;
+      default:
+        return null;
+    }
+  };
 
-export default CanvasBoard;
+  const content = renderContent();
+  if (!content) {
+    return null;
+  }
+
+  return (
+    <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-white dark:bg-gray-800 shadow-lg rounded-lg p-2 flex items-center space-x-2 z-20">
+      {content}
+    </div>
+  );
+};
 
 
 --------------------------------------------------------------------------------
 FILE: src\components\Canvas\Layers.tsx
-SIZE: 14667 bytes
-MODIFIED: 2025-12-28 02:17:53
+SIZE: 11514 bytes
+MODIFIED: 2025-12-29 20:14:21
 ================================================================================
-import React, { useState, useCallback, useMemo } from 'react'
-import { fabric } from 'fabric'
+'use client'
+
+import React, { useRef } from 'react'
+import { useDrag, useDrop } from 'react-dnd'
+import type { Identifier, XYCoord } from 'dnd-core'
 import {
   Layers as LayersIcon,
   Eye,
@@ -736,12 +1009,77 @@ import {
   ArrowUp,
   ArrowDown,
   Copy,
-  Combine,
-  MoreVertical,
-  Move
+  Combine
 } from 'lucide-react'
 import { useCanvasStore, Layer } from '../../lib/store/canvasStore'
-import { useCanvasRef } from '../../lib/canvasContext'
+import { Button } from '../UI/Button'
+
+const ItemTypes = {
+  LAYER: 'layer',
+}
+
+// --- Draggable Layer Item ---
+
+interface DraggableLayerItemProps {
+  id: string;
+  index: number;
+  moveLayer: (dragIndex: number, hoverIndex: number) => void;
+  children: React.ReactNode;
+}
+
+function DraggableLayerItem({ id, index, moveLayer, children }: DraggableLayerItemProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const [{ handlerId }, drop] = useDrop<
+    { id: string; index: number },
+    void,
+    { handlerId: Identifier | null }
+  >({
+    accept: ItemTypes.LAYER,
+    collect(monitor) {
+      return {
+        handlerId: monitor.getHandlerId(),
+      };
+    },
+    hover(item, monitor) {
+      if (!ref.current) return;
+
+      const dragIndex = item.index;
+      const hoverIndex = index;
+
+      if (dragIndex === hoverIndex) return;
+
+      const hoverBoundingRect = ref.current.getBoundingClientRect();
+      const hoverMiddleY = (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
+      const clientOffset = monitor.getClientOffset();
+      const hoverClientY = (clientOffset as XYCoord).y - hoverBoundingRect.top;
+
+      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) return;
+      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) return;
+
+      moveLayer(dragIndex, hoverIndex);
+      item.index = hoverIndex;
+    },
+  });
+
+  const [{ isDragging }, drag] = useDrag({
+    type: ItemTypes.LAYER,
+    item: () => ({ id, index }),
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  });
+
+  const opacity = isDragging ? 0 : 1;
+  drag(drop(ref));
+
+  return (
+    <div ref={ref} style={{ opacity }} data-handler-id={handlerId}>
+      {children}
+    </div>
+  );
+}
+
 
 // --- Layer Item Component ---
 
@@ -782,24 +1120,17 @@ function LayerItem({
       `}
     >
       <div className="flex items-center space-x-3 flex-1 overflow-hidden">
-        {/* Layer Type Indicator */}
         <div
           className={`w-3 h-3 rounded-full flex-shrink-0 ${layerTypeColors[layer.type] || 'bg-gray-400'}`}
           title={layer.type}
         />
-
-        {/* Layer Name & Details */}
         <div className="flex-1 min-w-0">
           <span className={`text-sm font-medium truncate block ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'}`}>
             {layer.name}
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-400 capitalize flex items-center gap-2">
-            {layer.type} • {Math.round(layer.opacity * 100)}% Opacity
-          </span>
         </div>
       </div>
 
-      {/* Quick Actions (Visible on hover or if status is non-default) */}
       <div className="flex items-center space-x-1 ml-2">
         <button
           onClick={(e) => onToggleVisibility(layer.id, e)}
@@ -829,81 +1160,9 @@ function LayerItem({
   )
 }
 
-// --- Action Sections ---
-
-interface LayerActionsProps {
-  hasSelection: boolean
-  isTopLayer: boolean
-  isBottomLayer: boolean
-  onMergeDown: () => void
-  onDuplicate: () => void
-  onMoveUp: () => void
-  onMoveDown: () => void
-}
-
-function LayerActionsSection({
-  hasSelection,
-  isTopLayer,
-  isBottomLayer,
-  onMergeDown,
-  onDuplicate,
-  onMoveUp,
-  onMoveDown
-}: LayerActionsProps) {
-  return (
-    <div className="border-t border-gray-200 dark:border-gray-700 mt-4 pt-4">
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
-        Actions
-      </h4>
-      <div className="grid grid-cols-4 gap-2">
-        <button
-          onClick={onMergeDown}
-          disabled={!hasSelection || isBottomLayer}
-          className="flex flex-col items-center justify-center p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-750 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-          title="Merge Down"
-        >
-          <Combine className="w-4 h-4 mb-1 text-gray-600 dark:text-gray-300" />
-          <span className="text-[10px] text-gray-500">Merge</span>
-        </button>
-
-        <button
-          onClick={onDuplicate}
-          disabled={!hasSelection}
-          className="flex flex-col items-center justify-center p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-750 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-          title="Duplicate Layer"
-        >
-          <Copy className="w-4 h-4 mb-1 text-gray-600 dark:text-gray-300" />
-          <span className="text-[10px] text-gray-500">Clone</span>
-        </button>
-
-        <button
-          onClick={onMoveUp}
-          disabled={!hasSelection || isTopLayer}
-          className="flex flex-col items-center justify-center p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-750 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-          title="Move Up"
-        >
-          <ArrowUp className="w-4 h-4 mb-1 text-gray-600 dark:text-gray-300" />
-          <span className="text-[10px] text-gray-500">Up</span>
-        </button>
-
-        <button
-          onClick={onMoveDown}
-          disabled={!hasSelection || isBottomLayer}
-          className="flex flex-col items-center justify-center p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-750 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-          title="Move Down"
-        >
-          <ArrowDown className="w-4 h-4 mb-1 text-gray-600 dark:text-gray-300" />
-          <span className="text-[10px] text-gray-500">Down</span>
-        </button>
-      </div>
-    </div>
-  )
-}
-
 // --- Main Component ---
 
 export const Layers = () => {
-  const canvasRef = useCanvasRef()
   const {
     layers,
     selectedLayerId,
@@ -911,38 +1170,17 @@ export const Layers = () => {
     updateLayer,
     deleteLayer,
     addLayer,
-    mergeDown
+    duplicateLayer,
+    moveLayer,
+    mergeDown,
   } = useCanvasStore()
 
-  // Helpers
-  const generateLayerId = () => `layer_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`
-
-  const generateLayerName = useCallback((baseName: string, currentLayers: Layer[]) => {
-    const existingNames = new Set(currentLayers.map(l => l.name))
-    let counter = 1
-    let name = `${baseName} ${counter}`
-    while (existingNames.has(name)) {
-      counter++
-      name = `${baseName} ${counter}`
-    }
-    return name
-  }, [])
-
-  // Actions
-  const handleSelect = (id: string) => setSelectedLayerId(id)
-
+  // Actions that call the store
   const handleToggleVisibility = (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
-    // Update store
     const layer = layers.find(l => l.id === id)
     if (layer) {
       updateLayer(id, { visible: !layer.visible })
-      // Update canvas
-      const obj = canvasRef.current?.getObjects().find(o => (o as any).id === id)
-      if (obj) {
-        obj.visible = !layer.visible
-        canvasRef.current?.requestRenderAll()
-      }
     }
   }
 
@@ -951,104 +1189,39 @@ export const Layers = () => {
     const layer = layers.find(l => l.id === id)
     if (layer) {
       updateLayer(id, { locked: !layer.locked })
-      // Update canvas
-      const obj = canvasRef.current?.getObjects().find(o => (o as any).id === id)
-      if (obj) {
-        obj.selectable = !layer.locked
-        obj.evented = !layer.locked
-        canvasRef.current?.requestRenderAll()
-      }
     }
   }
 
   const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
     deleteLayer(id)
-    // Remove from canvas
-    const obj = canvasRef.current?.getObjects().find(o => (o as any).id === id)
-    if (obj) {
-      canvasRef.current?.remove(obj)
-    }
-  }
-
-  const handleAddLayer = () => {
-    const newLayer: Layer = {
-      id: generateLayerId(),
-      name: generateLayerName('New Layer', layers),
-      visible: true,
-      locked: false,
-      opacity: 1,
-      type: 'rect',
-    }
-    addLayer(newLayer)
-    setSelectedLayerId(newLayer.id)
   }
 
   const handleDuplicate = () => {
-    const original = layers.find(l => l.id === selectedLayerId)
-    if (!original) return
-
-    const newLayer: Layer = {
-      ...original,
-      id: generateLayerId(),
-      name: `${original.name} Copy`,
+    if (selectedLayerId) {
+      duplicateLayer(selectedLayerId)
     }
-    addLayer(newLayer)
-    setSelectedLayerId(newLayer.id)
   }
 
   const handleMergeDown = () => {
     const index = layers.findIndex(l => l.id === selectedLayerId)
-    if (index === -1 || index === layers.length - 1) return
-
-    const topLayer = layers[index]
-    const bottomLayer = layers[index + 1]
-
-    // Merge in canvas
-    const topObj = canvasRef.current?.getObjects().find(o => (o as any).id === topLayer.id)
-    const bottomObj = canvasRef.current?.getObjects().find(o => (o as any).id === bottomLayer.id)
-
-    if (topObj && bottomObj && canvasRef.current) {
-      // Create a group with both objects
-      const group = new fabric.Group([topObj, bottomObj])
-
-      // Get the group's data URL (rasterize)
-      const dataURL = group.toDataURL({ format: 'png' })
-
-      // Create a new image object
-      fabric.Image.fromURL(dataURL, (img) => {
-        img.set({
-          left: bottomObj.left,
-          top: bottomObj.top,
-        })
-          ; (img as any).id = bottomLayer.id
-
-        // Remove old objects and add new merged image
-        canvasRef.current?.remove(topObj)
-        canvasRef.current?.remove(bottomObj)
-        canvasRef.current?.add(img)
-        canvasRef.current?.requestRenderAll()
-      })
+    if (index > 0) { // Can't merge down if it's the bottom layer
+      const topLayerId = layers[index].id;
+      const bottomLayerId = layers[index - 1].id;
+      mergeDown(topLayerId, bottomLayerId);
     }
-
-    // Merge in store
-    mergeDown(topLayer.id, bottomLayer.id)
-  }
-
-  const handleMove = (direction: 'up' | 'down') => {
-    // TODO: Implement layer reordering
-    console.log('Move layer not implemented yet')
   }
 
   // Derived State
   const selectedIndex = layers.findIndex(l => l.id === selectedLayerId)
   const isTopLayer = selectedIndex === 0
   const isBottomLayer = selectedIndex === layers.length - 1
+  const selectedLayer = layers.find(l => l.id === selectedLayerId)
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-gray-800">
       {/* Header */}
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-white dark:bg-gray-800 z-10">
+      <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between z-10">
         <div className="flex items-center space-x-2">
           <LayersIcon className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           <h3 className="font-semibold text-gray-900 dark:text-white">Layers</h3>
@@ -1056,13 +1229,14 @@ export const Layers = () => {
             {layers.length}
           </span>
         </div>
-        <button
-          onClick={handleAddLayer}
-          className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
+        <Button
+          variant="outline"
+          onClick={() => addLayer({ type: 'rect' })}
+          className="p-1.5"
           title="Add New Layer"
         >
           <Plus className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Layer List Area */}
@@ -1073,62 +1247,94 @@ export const Layers = () => {
             <p>No layers</p>
           </div>
         ) : (
-          layers.map((layer) => (
-            <LayerItem
-              key={layer.id}
-              layer={layer}
-              isSelected={selectedLayerId === layer.id}
-              onSelect={handleSelect}
-              onToggleVisibility={handleToggleVisibility}
-              onToggleLock={handleToggleLock}
-              onDelete={handleDelete}
-            />
+          layers.map((layer, index) => (
+            <DraggableLayerItem key={layer.id} id={layer.id} index={index} moveLayer={moveLayer}>
+              <LayerItem
+                layer={layer}
+                isSelected={selectedLayerId === layer.id}
+                onSelect={setSelectedLayerId}
+                onToggleVisibility={handleToggleVisibility}
+                onToggleLock={handleToggleLock}
+                onDelete={handleDelete}
+              />
+            </DraggableLayerItem>
           ))
         )}
       </div>
 
       {/* Footer / Controls */}
       <div className="p-4 bg-gray-50 dark:bg-gray-850 border-t border-gray-200 dark:border-gray-700">
-        {/* Opacity Slider for Selected Layer */}
         <div className="mb-4">
           <div className="flex justify-between items-center mb-1.5">
             <label className="text-xs font-medium text-gray-500 dark:text-gray-400">Opacity</label>
             <span className="text-xs font-mono text-gray-700 dark:text-gray-300">
-              {selectedLayerId
-                ? Math.round((layers.find(l => l.id === selectedLayerId)?.opacity || 0) * 100) + '%'
-                : '--'}
+              {selectedLayer ? Math.round(selectedLayer.opacity * 100) + '%' : '--'}
             </span>
           </div>
           <input
             type="range"
             min="0" max="1" step="0.01"
             disabled={!selectedLayerId}
-            value={selectedLayerId ? (layers.find(l => l.id === selectedLayerId)?.opacity || 0) : 0}
+            value={selectedLayer?.opacity || 0}
             onChange={(e) => {
-              const val = parseFloat(e.target.value)
               if (selectedLayerId) {
-                updateLayer(selectedLayerId, { opacity: val })
-                // Update canvas
-                const obj = canvasRef.current?.getObjects().find(o => (o as any).id === selectedLayerId)
-                if (obj) {
-                  obj.opacity = val
-                  canvasRef.current?.requestRenderAll()
-                }
+                updateLayer(selectedLayerId, { opacity: parseFloat(e.target.value) })
               }
             }}
             className="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer disabled:opacity-50 accent-blue-500"
           />
         </div>
 
-        <LayerActionsSection
-          hasSelection={!!selectedLayerId}
-          isTopLayer={isTopLayer}
-          isBottomLayer={isBottomLayer}
-          onMergeDown={handleMergeDown}
-          onDuplicate={handleDuplicate}
-          onMoveUp={() => handleMove('up')}
-          onMoveDown={() => handleMove('down')}
-        />
+        <div className="border-t border-gray-200 dark:border-gray-700 mt-4 pt-4">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+                Actions
+            </h4>
+            <div className="grid grid-cols-4 gap-2">
+                <Button
+                variant="outline"
+                onClick={handleMergeDown}
+                disabled={!selectedLayerId || selectedIndex === 0}
+                className="flex flex-col items-center justify-center p-2 rounded-lg"
+                title="Merge Down"
+                >
+                <Combine className="w-4 h-4 mb-1" />
+                <span className="text-[10px]">Merge</span>
+                </Button>
+
+                <Button
+                variant="outline"
+                onClick={handleDuplicate}
+                disabled={!selectedLayerId}
+                className="flex flex-col items-center justify-center p-2 rounded-lg"
+                title="Duplicate Layer"
+                >
+                <Copy className="w-4 h-4 mb-1" />
+                <span className="text-[10px]">Clone</span>
+                </Button>
+
+                <Button
+                variant="outline"
+                onClick={() => moveLayer(selectedIndex, selectedIndex - 1)}
+                disabled={!selectedLayerId || isTopLayer}
+                className="flex flex-col items-center justify-center p-2 rounded-lg"
+                title="Move Up"
+                >
+                <ArrowUp className="w-4 h-4 mb-1" />
+                <span className="text-[10px]">Up</span>
+                </Button>
+
+                <Button
+                variant="outline"
+                onClick={() => moveLayer(selectedIndex, selectedIndex + 1)}
+                disabled={!selectedLayerId || isBottomLayer}
+                className="flex flex-col items-center justify-center p-2 rounded-lg"
+                title="Move Down"
+                >
+                <ArrowDown className="w-4 h-4 mb-1" />
+                <span className="text-[10px]">Down</span>
+                </Button>
+            </div>
+        </div>
       </div>
     </div>
   )
@@ -1136,51 +1342,40 @@ export const Layers = () => {
 
 --------------------------------------------------------------------------------
 FILE: src\components\Canvas\Properties.tsx
-SIZE: 15269 bytes
-MODIFIED: 2025-12-28 02:22:25
+SIZE: 9427 bytes
+MODIFIED: 2025-12-29 20:09:15
 ================================================================================
 'use client'
 
 import { useState } from 'react'
 import { useCanvasStore } from '@/lib/store/canvasStore'
-import { useWorkspaceStore } from '@/lib/store/workspaceStore'
-import { useCanvasRef } from '../../lib/canvasContext'
 import { HexColorPicker } from 'react-colorful'
 import {
-  Settings,
   Trash2,
   Copy,
   Wand2
 } from 'lucide-react'
-import { removeBackground } from '@imgly/background-removal'
+import { Button } from '../UI/Button'
 
 export default function Properties() {
-  const canvasRef = useCanvasRef()
   const {
     currentTool,
-    brushSize,
-    brushColor,
     selectedLayerId,
     layers,
     updateLayer,
     deleteLayer,
-    clearSelection
+    clearSelection,
+    removeLayerBackground,
   } = useCanvasStore()
 
-  // Use generic fallback if store isn't fully set up yet
-  const workspaceStore = useWorkspaceStore()
-  const currentProfile = workspaceStore?.currentProfile || { name: 'Default' }
-
   const [showColorPicker, setShowColorPicker] = useState(false)
-  const [activeColorProp, setActiveColorProp] = useState<'brush' | 'fill' | 'stroke' | null>(null)
+  const [activeColorProp, setActiveColorProp] = useState<'fill' | 'stroke' | null>(null)
 
   // Find the selected layer
   const selectedLayer = layers.find(layer => layer.id === selectedLayerId)
 
   const handleColorChange = (color: string) => {
-    if (activeColorProp === 'brush') {
-      useCanvasStore.getState().setBrushColor(color)
-    } else if (activeColorProp === 'fill' && selectedLayer) {
+    if (activeColorProp === 'fill' && selectedLayer) {
       updateLayer(selectedLayer.id, { fill: color })
     } else if (activeColorProp === 'stroke' && selectedLayer) {
       updateLayer(selectedLayer.id, { stroke: color })
@@ -1188,107 +1383,12 @@ export default function Properties() {
   }
 
   const handleRemoveBackground = async () => {
-    if (!selectedLayer || selectedLayer.type !== 'image' || !canvasRef.current) return
-
-    const obj = canvasRef.current.getObjects().find(o => (o as any).id === selectedLayer.id) as any
-    if (!obj || !obj.getElement) return
-
-    try {
-      // Get the image element
-      const imgElement = obj.getElement()
-      if (!imgElement) return
-
-      // Convert to blob
-      const canvas = document.createElement('canvas')
-      const ctx = canvas.getContext('2d')
-      canvas.width = imgElement.width
-      canvas.height = imgElement.height
-      ctx?.drawImage(imgElement, 0, 0)
-
-      canvas.toBlob(async (blob) => {
-        if (!blob) return
-
-        // Remove background
-        const resultBlob = await removeBackground(blob)
-
-        // Create new image from result
-        const resultUrl = URL.createObjectURL(resultBlob)
-          ; (window as any).fabric.Image.fromURL(resultUrl, (newImg: any) => {
-            newImg.set({
-              left: obj.left,
-              top: obj.top,
-              scaleX: obj.scaleX,
-              scaleY: obj.scaleY,
-              angle: obj.angle,
-            })
-              ; (newImg as any).id = selectedLayer.id
-
-            // Replace the old image
-            canvasRef.current?.remove(obj)
-            canvasRef.current?.add(newImg)
-            canvasRef.current?.setActiveObject(newImg)
-            canvasRef.current?.requestRenderAll()
-
-            // Clean up
-            URL.revokeObjectURL(resultUrl)
-          })
-      })
-    } catch (error) {
-      console.error('Background removal failed:', error)
-    }
-  }
+    if (!selectedLayer || selectedLayer.type !== 'image') return;
+    await removeLayerBackground(selectedLayer.id);
+  };
 
   const renderToolProperties = () => {
     switch (currentTool) {
-      case 'brush':
-        return (
-          <div className="p-4 space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Brush Size
-              </label>
-              <input
-                type="range"
-                min="1"
-                max="50"
-                value={brushSize}
-                onChange={(e) => useCanvasStore.getState().setBrushSize(parseInt(e.target.value))}
-                className="w-full"
-              />
-              <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                {brushSize}px
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Brush Color
-              </label>
-              <div className="flex flex-col space-y-2">
-                <div className="flex items-center space-x-2">
-                  <div
-                    className="w-8 h-8 rounded border-2 border-gray-300 dark:border-gray-600 cursor-pointer shadow-sm"
-                    style={{ backgroundColor: brushColor }}
-                    onClick={() => {
-                      setShowColorPicker(!showColorPicker)
-                      setActiveColorProp('brush')
-                    }}
-                  />
-                  <span className="text-sm text-gray-600 dark:text-gray-400 uppercase">{brushColor}</span>
-                </div>
-                {showColorPicker && activeColorProp === 'brush' && (
-                  <div className="mt-2 relative z-10">
-                    <HexColorPicker
-                      color={brushColor}
-                      onChange={handleColorChange}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )
-
       case 'select':
         if (selectedLayer) {
           return (
@@ -1297,12 +1397,13 @@ export default function Properties() {
                 <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   Selected: <span className="capitalize">{selectedLayer.type}</span>
                 </h3>
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => clearSelection()}
                   className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800"
                 >
                   Clear
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-4">
@@ -1363,35 +1464,38 @@ export default function Properties() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-2">
-                  <button
+                  <Button
+                    variant="outline"
                     onClick={() => {
                       // Copy functionality placeholder
                       console.log('Copy layer:', selectedLayer)
                     }}
-                    className="p-2 text-xs border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center justify-center space-x-2 transition-colors"
+                    className="text-xs"
                   >
-                    <Copy className="w-3 h-3" />
-                    <span>Copy</span>
-                  </button>
-                  <button
+                    <Copy className="w-3 h-3 mr-2" />
+                    Copy
+                  </Button>
+                  <Button
+                    variant="outline"
                     onClick={() => deleteLayer(selectedLayer.id)}
-                    className="p-2 text-xs border border-red-200 text-red-600 bg-red-50 rounded hover:bg-red-100 flex items-center justify-center space-x-2 transition-colors"
+                    className="text-xs text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
                   >
-                    <Trash2 className="w-3 h-3" />
-                    <span>Delete</span>
-                  </button>
+                    <Trash2 className="w-3 h-3 mr-2" />
+                    Delete
+                  </Button>
                 </div>
 
                 {/* AI Actions for Images */}
                 {selectedLayer.type === 'image' && (
                   <div className="border-t border-gray-100 pt-4">
-                    <button
+                    <Button
+                      variant="outline"
                       onClick={handleRemoveBackground}
-                      className="w-full p-2 text-sm bg-purple-600 text-white border border-purple-600 rounded hover:bg-purple-700 flex items-center justify-center space-x-2 transition-colors"
+                      className="w-full"
                     >
-                      <Wand2 className="w-4 h-4" />
-                      <span>Remove Background</span>
-                    </button>
+                      <Wand2 className="w-4 h-4 mr-2" />
+                      Remove Background
+                    </Button>
                   </div>
                 )}
 
@@ -1404,7 +1508,7 @@ export default function Properties() {
                       </label>
                       <input
                         type="number"
-                        value={selectedLayer.width}
+                        value={Math.round(selectedLayer.width || 0)}
                         onChange={(e) => updateLayer(selectedLayer.id, { width: parseInt(e.target.value) })}
                         className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
                       />
@@ -1415,7 +1519,7 @@ export default function Properties() {
                       </label>
                       <input
                         type="number"
-                        value={selectedLayer.height}
+                        value={Math.round(selectedLayer.height || 0)}
                         onChange={(e) => updateLayer(selectedLayer.id, { height: parseInt(e.target.value) })}
                         className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
                       />
@@ -1430,7 +1534,7 @@ export default function Properties() {
                     </label>
                     <input
                       type="number"
-                      value={selectedLayer.radius}
+                      value={Math.round(selectedLayer.radius || 0)}
                       onChange={(e) => updateLayer(selectedLayer.id, { radius: parseInt(e.target.value) })}
                       className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none"
                     />
@@ -1462,51 +1566,11 @@ export default function Properties() {
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
             Properties
           </h2>
-          <div className="flex items-center space-x-2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-            <Settings className="w-3 h-3" />
-            <span>{currentProfile?.name || 'Default'}</span>
-          </div>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         {renderToolProperties()}
-      </div>
-
-      {/* Quick Actions Footer */}
-      <div className="border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50">
-        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
-          Quick Actions
-        </h3>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={() => useCanvasStore.getState().undo()}
-            className="px-3 py-2 text-sm bg-white border border-gray-300 rounded hover:bg-gray-50 text-gray-700 shadow-sm transition-all"
-          >
-            Undo
-          </button>
-          <button
-            onClick={() => useCanvasStore.getState().redo()}
-            className="px-3 py-2 text-sm bg-white border border-gray-300 rounded hover:bg-gray-50 text-gray-700 shadow-sm transition-all"
-          >
-            Redo
-          </button>
-          <button
-            onClick={() => {
-              useCanvasStore.getState().setLayers([])
-              clearSelection()
-            }}
-            className="px-3 py-2 text-sm bg-white border border-gray-300 rounded hover:bg-gray-50 text-gray-700 shadow-sm transition-all"
-          >
-            Clear All
-          </button>
-          <button
-            onClick={() => console.log('Export canvas')}
-            className="px-3 py-2 text-sm bg-blue-600 text-white border border-blue-600 rounded hover:bg-blue-700 shadow-sm transition-all"
-          >
-            Export
-          </button>
-        </div>
       </div>
     </div>
   )
@@ -1514,180 +1578,598 @@ export default function Properties() {
 
 --------------------------------------------------------------------------------
 FILE: src\components\Canvas\Toolbar.tsx
-SIZE: 5099 bytes
-MODIFIED: 2025-12-28 02:44:22
+SIZE: 3577 bytes
+MODIFIED: 2025-12-29 14:53:31
 ================================================================================
-import React, { useState, useCallback } from 'react';
-import { fabric } from 'fabric';
-import { useCanvasRef } from '../../lib/canvasContext';
+import React from 'react';
 import { useCanvasStore } from '../../lib/store/canvasStore';
+import { Button } from '../UI/Button';
+import clsx from 'clsx';
 
-interface ToolbarProps {
-  onModeChange: (mode: 'vector' | 'paint') => void;
-  onMergeDown: () => void;
-}
-
-export const Toolbar: React.FC<ToolbarProps> = ({ onModeChange, onMergeDown }) => {
-  const canvasRef = useCanvasRef();
-  const { currentTool, brushSize, brushColor, setBrushSize, setBrushColor } = useCanvasStore();
+export const Toolbar: React.FC = () => {
+  const { 
+    currentTool, 
+    brushSize, 
+    brushColor, 
+    setBrushSize, 
+    setBrushColor,
+    setCurrentTool,
+    setLayers,
+    mergeDown,
+    selectedLayerId,
+  } = useCanvasStore();
+  
   const mode = currentTool === 'brush' ? 'paint' : 'vector';
 
-  const handleModeChange = useCallback((newMode: 'vector' | 'paint') => {
-    onModeChange(newMode);
-
-    if (canvasRef.current) {
-      if (newMode === 'paint') {
-        canvasRef.current.isDrawingMode = true;
-        const brush = new fabric.PencilBrush(canvasRef.current);
-        brush.color = brushColor;
-        brush.width = brushSize;
-        canvasRef.current.freeDrawingBrush = brush;
-      } else {
-        canvasRef.current.isDrawingMode = false;
+  // In the new architecture, the Undo/Redo and Merge logic requires knowing the selected layer.
+  // This is a placeholder for a more robust implementation in the store.
+  const handleMerge = () => {
+    if (selectedLayerId) {
+      const layers = useCanvasStore.getState().layers;
+      const selectedIndex = layers.findIndex(l => l.id === selectedLayerId);
+      if (selectedIndex > 0) {
+        const bottomLayerId = layers[selectedIndex - 1].id;
+        mergeDown(selectedLayerId, bottomLayerId);
       }
     }
-  }, [canvasRef, brushColor, brushSize, onModeChange]);
-
-  const handleBrushSizeChange = useCallback((size: number) => {
-    setBrushSize(size);
-    if (canvasRef.current && canvasRef.current.isDrawingMode) {
-      const brush = canvasRef.current.freeDrawingBrush as fabric.PencilBrush;
-      if (brush) {
-        brush.width = size;
-      }
-    }
-  }, [canvasRef, setBrushSize]);
-
-  const handleBrushColorChange = useCallback((color: string) => {
-    setBrushColor(color);
-    if (canvasRef.current && canvasRef.current.isDrawingMode) {
-      const brush = canvasRef.current.freeDrawingBrush as fabric.PencilBrush;
-      if (brush) {
-        brush.color = color;
-      }
-    }
-  }, [canvasRef, setBrushColor]);
-
-  const handleMergeDown = useCallback(() => {
-    if (!canvasRef.current) return;
-
-    const canvas = canvasRef.current;
-    const activeObjects = canvas.getActiveObjects();
-
-    if (activeObjects.length >= 2) {
-      // Create a group from the selected objects
-      const group = new fabric.Group(activeObjects);
-
-      // Optional: Flatten to image for true raster merge
-      group.clone((clonedGroup: fabric.Group) => {
-        // Convert group to data URL
-        const dataURL = clonedGroup.toDataURL({
-          format: 'png',
-          quality: 1,
-          multiplier: 1
-        });
-
-        // Create new image from data URL
-        fabric.Image.fromURL(dataURL, (img) => {
-          // Replace the group with the flattened image
-          canvas.remove(...activeObjects);
-          canvas.add(img);
-          canvas.setActiveObject(img);
-          canvas.requestRenderAll();
-        });
-      });
-    }
-
-    onMergeDown();
-  }, [canvasRef, onMergeDown]);
+  }
 
   return (
-    <div style={{
-      position: 'fixed',
-      top: 20,
-      left: 20,
-      zIndex: 100,
-      background: 'white',
-      padding: '1rem',
-      borderRadius: '8px',
-      boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-      display: 'flex',
-      gap: '1rem',
-      alignItems: 'center',
-    }}>
-      <div>
-        <button
-          onClick={() => handleModeChange('vector')}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: mode === 'vector' ? '#007bff' : '#f8f9fa',
-            color: mode === 'vector' ? 'white' : 'black',
-            border: '1px solid #dee2e6',
-            borderRadius: '4px',
-            cursor: 'pointer',
-          }}
+    <div className="flex flex-col space-y-4 p-4 bg-white dark:bg-gray-800">
+      <div className="space-y-2">
+        <Button
+          variant={mode === 'vector' ? 'default' : 'outline'}
+          onClick={() => setCurrentTool('select')}
+          className={clsx(
+            "w-full justify-start",
+            mode === 'vector' && "bg-primary/10 border-l-4 border-primary"
+          )}
         >
+          <span className="mr-2">🎨</span>
           Vector Mode
-        </button>
-        <button
-          onClick={() => handleModeChange('paint')}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: mode === 'paint' ? '#007bff' : '#f8f9fa',
-            color: mode === 'paint' ? 'white' : 'black',
-            border: '1px solid #dee2e6',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            marginLeft: '8px',
-          }}
+        </Button>
+        <Button
+          variant={mode === 'paint' ? 'default' : 'outline'}
+          onClick={() => setCurrentTool('brush')}
+          className={clsx(
+            "w-full justify-start",
+            mode === 'paint' && "bg-primary/10 border-l-4 border-primary"
+          )}
         >
+          <span className="mr-2">🖌️</span>
           Paint Mode
-        </button>
+        </Button>
       </div>
 
       {mode === 'paint' && (
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <input
-            type="color"
-            value={brushColor}
-            onChange={(e) => handleBrushColorChange(e.target.value)}
-            style={{ width: '40px', height: '40px', border: 'none' }}
-          />
-          <input
-            type="range"
-            min="1"
-            max="50"
-            value={brushSize}
-            onChange={(e) => handleBrushSizeChange(parseInt(e.target.value))}
-            style={{ width: '100px' }}
-          />
-          <span>Size: {brushSize}px</span>
+        <div className="space-y-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Brush Color
+            </label>
+            <input
+              type="color"
+              value={brushColor}
+              onChange={(e) => setBrushColor(e.target.value)}
+              className="w-full h-10 rounded cursor-pointer"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Brush Size: {brushSize}px
+            </label>
+            <input
+              type="range"
+              min="1"
+              max="50"
+              value={brushSize}
+              onChange={(e) => setBrushSize(parseInt(e.target.value, 10))}
+              className="w-full"
+            />
+          </div>
         </div>
       )}
 
-      <button
-        onClick={handleMergeDown}
-        style={{
-          padding: '8px 16px',
-          backgroundColor: '#28a745',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
-          cursor: 'pointer',
-          marginLeft: '1rem',
-        }}
-      >
-        Merge Down
-      </button>
+      <div className="mt-auto space-y-2">
+        <Button
+          variant="secondary"
+          onClick={handleMerge}
+          className="w-full"
+          disabled={!selectedLayerId || useCanvasStore.getState().layers.findIndex(l => l.id === selectedLayerId) === 0}
+        >
+          <span className="mr-2">⬇️</span>
+          Merge Down
+        </Button>
+
+        <Button
+          variant="ghost"
+          onClick={() => setLayers([])}
+          className="w-full text-red-600 hover:text-red-700"
+        >
+          <span className="mr-2">🗑️</span>
+          Clear Canvas
+        </Button>
+      </div>
     </div>
   );
 };
 
 
 --------------------------------------------------------------------------------
+FILE: src\components\Canvas\VirtualizedLayers.tsx
+SIZE: 14943 bytes
+MODIFIED: 2025-12-29 05:20:55
+================================================================================
+import React, { useCallback, useMemo, useRef, useState } from 'react'
+import {
+    Eye,
+    EyeOff,
+    Lock,
+    Unlock,
+    Trash2,
+    Copy,
+    ArrowUp,
+    ArrowDown,
+    Combine
+} from 'lucide-react'
+import { useCanvasStore, Layer } from '../../lib/store/canvasStore'
+import { Button } from '../UI/Button'
+import { performanceMonitor } from '../../lib/performance'
+
+interface VirtualizedLayerItemProps {
+    layer: Layer
+    index: number
+    isSelected: boolean
+    onSelect: (id: string) => void
+    onToggleVisibility: (id: string, e: React.MouseEvent) => void
+    onToggleLock: (id: string, e: React.MouseEvent) => void
+    onDelete: (id: string, e: React.MouseEvent) => void
+    style: React.CSSProperties
+}
+
+// Memoized layer item component for performance
+const VirtualizedLayerItem = React.memo<VirtualizedLayerItemProps>(({
+    layer,
+    isSelected,
+    onSelect,
+    onToggleVisibility,
+    onToggleLock,
+    onDelete,
+    style
+}) => {
+    const layerTypeColors = {
+        rect: 'bg-blue-500',
+        circle: 'bg-green-500',
+        line: 'bg-purple-500',
+        text: 'bg-yellow-500',
+        path: 'bg-red-500',
+        image: 'bg-indigo-500'
+    }
+
+    return (
+        <div
+            style={style}
+            onClick={() => onSelect(layer.id)}
+            className={`
+        group flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all
+        ${isSelected
+                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                    : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750'}
+      `}
+        >
+            <div className="flex items-center space-x-3 flex-1 overflow-hidden">
+                {/* Layer Type Indicator */}
+                <div
+                    className={`w-3 h-3 rounded-full flex-shrink-0 ${layerTypeColors[layer.type] || 'bg-gray-400'}`}
+                    title={layer.type}
+                />
+
+                {/* Layer Name & Details */}
+                <div className="flex-1 min-w-0">
+                    <span className={`text-sm font-medium truncate block ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'}`}>
+                        {layer.name}
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400 capitalize flex items-center gap-2">
+                        {layer.type} • {Math.round(layer.opacity * 100)}% Opacity
+                    </span>
+                </div>
+            </div>
+
+            {/* Quick Actions (Visible on hover or if status is non-default) */}
+            <div className="flex items-center space-x-1 ml-2">
+                <button
+                    onClick={(e) => onToggleVisibility(layer.id, e)}
+                    className={`p-1.5 rounded-md transition-colors ${!layer.visible ? 'text-gray-400 bg-gray-100 dark:bg-gray-700' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 opacity-0 group-hover:opacity-100'}`}
+                    title={layer.visible ? "Hide layer" : "Show layer"}
+                >
+                    {layer.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                </button>
+
+                <button
+                    onClick={(e) => onToggleLock(layer.id, e)}
+                    className={`p-1.5 rounded-md transition-colors ${layer.locked ? 'text-red-400 bg-red-50 dark:bg-red-900/20' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 opacity-0 group-hover:opacity-100'}`}
+                    title={layer.locked ? "Unlock layer" : "Lock layer"}
+                >
+                    {layer.locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                </button>
+
+                <button
+                    onClick={(e) => onDelete(layer.id, e)}
+                    className="p-1.5 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 opacity-0 group-hover:opacity-100 transition-colors"
+                    title="Delete layer"
+                >
+                    <Trash2 className="w-3.5 h-3.5" />
+                </button>
+            </div>
+        </div>
+    )
+})
+
+VirtualizedLayerItem.displayName = 'VirtualizedLayerItem'
+
+interface VirtualizedLayersProps {
+    itemHeight?: number
+    overscan?: number
+}
+
+export const VirtualizedLayers = ({
+    itemHeight = 72,
+    overscan = 5
+}: VirtualizedLayersProps) => {
+    const {
+        layers,
+        selectedLayerId,
+        setSelectedLayerId,
+        updateLayer,
+        deleteLayer,
+        addLayer,
+        duplicateLayer,
+        moveLayer,
+        mergeDown
+    } = useCanvasStore()
+
+    const containerRef = useRef<HTMLDivElement>(null)
+    const [scrollTop, setScrollTop] = useState(0)
+    const [containerHeight, setContainerHeight] = useState(400)
+
+    // Calculate visible range
+    const visibleRange = useMemo(() => {
+        const start = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan)
+        const visibleCount = Math.ceil(containerHeight / itemHeight) + (overscan * 2)
+        const end = Math.min(layers.length, start + visibleCount)
+
+        return { start, end }
+    }, [scrollTop, containerHeight, itemHeight, overscan, layers.length])
+
+    // Get visible layers
+    const visibleLayers = useMemo(() => {
+        return layers.slice(visibleRange.start, visibleRange.end)
+    }, [layers, visibleRange.start, visibleRange.end])
+
+    // Handle scroll
+    const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+        const newScrollTop = e.currentTarget.scrollTop
+        setScrollTop(newScrollTop)
+    }, [])
+
+    // Handle container resize
+    const handleResize = useCallback(() => {
+        if (containerRef.current) {
+            setContainerHeight(containerRef.current.clientHeight)
+        }
+    }, [])
+
+    // Initialize container height
+    React.useEffect(() => {
+        handleResize()
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
+    }, [handleResize])
+
+    // Performance monitoring
+    React.useEffect(() => {
+        performanceMonitor.startTimer('virtualized-layers-render')
+        performanceMonitor.endTimer('virtualized-layers-render')
+    }, [visibleLayers])
+
+    // Actions
+    const handleToggleVisibility = (id: string, e: React.MouseEvent) => {
+        e.stopPropagation()
+        const layer = layers.find(l => l.id === id)
+        if (layer) {
+            updateLayer(id, { visible: !layer.visible })
+        }
+    }
+
+    const handleToggleLock = (id: string, e: React.MouseEvent) => {
+        e.stopPropagation()
+        const layer = layers.find(l => l.id === id)
+        if (layer) {
+            updateLayer(id, { locked: !layer.locked })
+        }
+    }
+
+    const handleDelete = (id: string, e: React.MouseEvent) => {
+        e.stopPropagation()
+        deleteLayer(id)
+    }
+
+    const handleDuplicate = () => {
+        if (selectedLayerId) {
+            duplicateLayer(selectedLayerId)
+        }
+    }
+
+    const handleMergeDown = () => {
+        const index = layers.findIndex(l => l.id === selectedLayerId)
+        if (index > 0) { // Can't merge down if it's the bottom layer
+            const topLayerId = layers[index].id;
+            const bottomLayerId = layers[index - 1].id;
+            mergeDown(topLayerId, bottomLayerId);
+        }
+    }
+    
+    const handleMove = (direction: 'up' | 'down') => {
+        const fromIndex = layers.findIndex(l => l.id === selectedLayerId)
+        if (fromIndex === -1) return
+    
+        const toIndex = direction === 'up' ? fromIndex - 1 : fromIndex + 1
+        if (toIndex < 0 || toIndex >= layers.length) return
+        
+        moveLayer(fromIndex, toIndex)
+    }
+
+    // Derived State
+    const selectedIndex = layers.findIndex(l => l.id === selectedLayerId)
+    const isTopLayer = selectedIndex === 0
+    const isBottomLayer = selectedIndex === layers.length - 1
+    const selectedLayer = layers.find(l => l.id === selectedLayerId)
+
+    const totalHeight = layers.length * itemHeight
+    const offsetY = visibleRange.start * itemHeight
+
+    return (
+        <div className="flex flex-col h-full bg-white dark:bg-gray-800">
+            {/* Header */}
+            <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between bg-white dark:bg-gray-800 z-10">
+                <div className="flex items-center space-x-2">
+                    <span className="w-5 h-5 text-blue-600 dark:text-blue-400">🎨</span>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">Layers</h3>
+                    <span className="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-xs font-medium text-gray-600 dark:text-gray-300">
+                        {layers.length} layers
+                    </span>
+                </div>
+                <Button
+                    variant="outline"
+                    onClick={() => addLayer({ type: 'rect' })}
+                    className="p-1.5"
+                    title="Add New Layer"
+                >
+                    <span className="w-4 h-4">+</span>
+                </Button>
+            </div>
+
+            {/* Virtualized Layer List Area */}
+            <div
+                ref={containerRef}
+                className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar"
+                onScroll={handleScroll}
+            >
+                {/* Spacer for virtualization */}
+                <div style={{ height: totalHeight, position: 'relative' }}>
+                    {/* Visible items container */}
+                    <div style={{ transform: `translateY(${offsetY}px)` }}>
+                        {visibleLayers.map((layer, index) => (
+                            <VirtualizedLayerItem
+                                key={layer.id}
+                                layer={layer}
+                                index={visibleRange.start + index}
+                                isSelected={selectedLayerId === layer.id}
+                                onSelect={setSelectedLayerId}
+                                onToggleVisibility={handleToggleVisibility}
+                                onToggleLock={handleToggleLock}
+                                onDelete={handleDelete}
+                                style={{
+                                    height: itemHeight,
+                                    overflow: 'hidden'
+                                }}
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                {/* Empty state */}
+                {layers.length === 0 && (
+                    <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm">
+                        <span className="w-8 h-8 mb-2 opacity-20">🎨</span>
+                        <p>No layers</p>
+                    </div>
+                )}
+            </div>
+
+            {/* Footer / Controls */}
+            <div className="p-4 bg-gray-50 dark:bg-gray-850 border-t border-gray-200 dark:border-gray-700">
+                {/* Opacity Slider for Selected Layer */}
+                <div className="mb-4">
+                    <div className="flex justify-between items-center mb-1.5">
+                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">Opacity</label>
+                        <span className="text-xs font-mono text-gray-700 dark:text-gray-300">
+                            {selectedLayer ? Math.round(selectedLayer.opacity * 100) + '%' : '--'}
+                        </span>
+                    </div>
+                    <input
+                        type="range"
+                        min="0" max="1" step="0.01"
+                        disabled={!selectedLayerId}
+                        value={selectedLayer?.opacity || 0}
+                        onChange={(e) => {
+                            if (selectedLayerId) {
+                                updateLayer(selectedLayerId, { opacity: parseFloat(e.target.value) })
+                            }
+                        }}
+                        className="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer disabled:opacity-50 accent-blue-500"
+                    />
+                </div>
+
+                {/* Action Buttons */}
+                <div className="grid grid-cols-4 gap-2">
+                    <Button
+                        variant="outline"
+                        onClick={handleMergeDown}
+                        disabled={!selectedLayerId || selectedIndex === 0}
+                        className="flex flex-col items-center justify-center p-2 rounded-lg"
+                        title="Merge Down"
+                    >
+                        <Combine className="w-4 h-4 mb-1" />
+                        <span className="text-[10px]">Merge</span>
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        onClick={handleDuplicate}
+                        disabled={!selectedLayerId}
+                        className="flex flex-col items-center justify-center p-2 rounded-lg"
+                        title="Duplicate Layer"
+                    >
+                        <Copy className="w-4 h-4 mb-1" />
+                        <span className="text-[10px]">Clone</span>
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        onClick={() => handleMove('up')}
+                        disabled={!selectedLayerId || isTopLayer}
+                        className="flex flex-col items-center justify-center p-2 rounded-lg"
+                        title="Move Up"
+                    >
+                        <ArrowUp className="w-4 h-4 mb-1" />
+                        <span className="text-[10px]">Up</span>
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        onClick={() => handleMove('down')}
+                        disabled={!selectedLayerId || isBottomLayer}
+                        className="flex flex-col items-center justify-center p-2 rounded-lg"
+                        title="Move Down"
+                    >
+                        <ArrowDown className="w-4 h-4 mb-1" />
+                        <span className="text-[10px]">Down</span>
+                    </Button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+--------------------------------------------------------------------------------
+FILE: src\components\layout\AssetPanel.tsx
+SIZE: 2044 bytes
+MODIFIED: 2025-12-29 14:58:51
+================================================================================
+import React from 'react';
+import { Button } from '../UI/Button';
+import { LayoutDashboard, Shapes, Type, Upload, Minus, Circle, Square } from 'lucide-react';
+import { useCanvasStore } from '@/lib/store/canvasStore';
+
+const tabs = [
+  { name: 'Templates', icon: LayoutDashboard },
+  { name: 'Elements', icon: Shapes },
+  { name: 'Text', icon: Type },
+  { name: 'Uploads', icon: Upload },
+];
+
+const ElementsContent = () => {
+  const { addLayer } = useCanvasStore();
+
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <Button variant="outline" onClick={() => addLayer({ type: 'rect' })}>
+        <Square className="w-8 h-8" />
+      </Button>
+      <Button variant="outline" onClick={() => addLayer({ type: 'circle' })}>
+        <Circle className="w-8 h-8" />
+      </Button>
+      <Button variant="outline" onClick={() => addLayer({ type: 'line', stroke: '#000', strokeWidth: 2 })}>
+        <Minus className="w-8 h-8" />
+      </Button>
+      <Button variant="outline" onClick={() => addLayer({ type: 'text', text: 'Hello', fontSize: 24, fill: '#000' })}>
+        <Type className="w-8 h-8" />
+      </Button>
+    </div>
+  );
+};
+
+export const AssetPanel: React.FC = () => {
+  const [activeTab, setActiveTab] = React.useState('Elements');
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'Elements':
+        return <ElementsContent />;
+      default:
+        return <p>Content for {activeTab}</p>;
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-white dark:bg-gray-800">
+      <div className="flex-shrink-0 p-2">
+        {tabs.map((tab) => (
+          <Button
+            key={tab.name}
+            variant={activeTab === tab.name ? 'secondary' : 'ghost'}
+            onClick={() => setActiveTab(tab.name)}
+            className="w-full justify-start mb-1"
+          >
+            <tab.icon className="w-5 h-5 mr-3" />
+            {tab.name}
+          </Button>
+        ))}
+      </div>
+      <div className="flex-1 overflow-y-auto p-4">
+        {renderContent()}
+      </div>
+    </div>
+  );
+};
+
+
+--------------------------------------------------------------------------------
+FILE: src\components\layout\Header.tsx
+SIZE: 876 bytes
+MODIFIED: 2025-12-29 14:52:20
+================================================================================
+import React from 'react';
+import { Button } from '../UI/Button';
+import { useCanvasStore } from '@/lib/store/canvasStore';
+
+export const Header: React.FC = () => {
+  const { undo, redo } = useCanvasStore();
+
+  return (
+    <header className="flex items-center justify-between p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex items-center space-x-4">
+        <h1 className="text-lg font-semibold">PaintCanva</h1>
+      </div>
+      <div className="flex items-center space-x-2">
+        <Button variant="ghost" onClick={undo}>Undo</Button>
+        <Button variant="ghost" onClick={redo}>Redo</Button>
+        <Button variant="secondary">Share</Button>
+        <Button variant="secondary" onClick={() => useCanvasStore.getState().exportCanvas('png')}>
+          Export
+        </Button>
+      </div>
+    </header>
+  );
+};
+
+
+--------------------------------------------------------------------------------
 FILE: src\components\UI\Button.tsx
-SIZE: 1877 bytes
-MODIFIED: 2025-12-27 23:20:46
+SIZE: 2175 bytes
+MODIFIED: 2025-12-29 10:41:02
 ================================================================================
 'use client'
 
@@ -1696,14 +2178,14 @@ import { cn } from '@/lib/utils'
 
 // Button variants without class-variance-authority
 const getButtonClasses = (variant: string = 'default', size: string = 'default', className?: string) => {
-  const baseClasses = 'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background'
+  const baseClasses = 'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none ring-offset-background'
 
   const variantClasses = {
-    default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-    destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-    outline: 'border border-input hover:bg-accent hover:text-accent-foreground',
-    secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-    ghost: 'hover:bg-accent hover:text-accent-foreground',
+    default: 'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-focus-ring focus-visible:ring-offset-2',
+    destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+    outline: 'border border-input hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+    secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+    ghost: 'hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
     link: 'underline-offset-4 hover:underline text-primary',
   }
 
@@ -1745,7 +2227,7 @@ export { Button }
 --------------------------------------------------------------------------------
 FILE: src\components\UI\Card.tsx
 SIZE: 2801 bytes
-MODIFIED: 2025-12-27 23:21:34
+MODIFIED: 2025-12-29 05:20:59
 ================================================================================
 'use client'
 
@@ -1849,7 +2331,7 @@ export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
 --------------------------------------------------------------------------------
 FILE: src\lib\ai\detection.ts
 SIZE: 6454 bytes
-MODIFIED: 2025-12-27 23:24:29
+MODIFIED: 2025-12-29 05:21:07
 ================================================================================
 // @ts-expect-error - onnxruntime-web types not available
 import * as ort from 'onnxruntime-web'
@@ -2062,44 +2544,41 @@ export default AILayerDetector
 
 --------------------------------------------------------------------------------
 FILE: src\lib\canvasContext.tsx
-SIZE: 915 bytes
-MODIFIED: 2025-12-28 01:43:26
+SIZE: 773 bytes
+MODIFIED: 2025-12-29 21:17:47
 ================================================================================
-import React, { createContext, useContext, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useRef, MutableRefObject } from 'react';
 import { fabric } from 'fabric';
 
 interface CanvasContextType {
-    canvasRef: React.MutableRefObject<fabric.Canvas | null>;
+  canvas: MutableRefObject<fabric.Canvas | null>;
 }
 
 const CanvasContext = createContext<CanvasContextType | undefined>(undefined);
 
-export const useCanvasRef = (): React.MutableRefObject<fabric.Canvas | null> => {
-    const context = useContext(CanvasContext);
-    if (!context) {
-        throw new Error('useCanvasRef must be used within a CanvasProvider');
-    }
-    return context.canvasRef;
+export const CanvasProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const canvasRef = useRef<fabric.Canvas | null>(null);
+
+  return (
+    <CanvasContext.Provider value={{ canvas: canvasRef }}>
+      {children}
+    </CanvasContext.Provider>
+  );
 };
 
-interface CanvasProviderProps {
-    children: ReactNode;
-}
-
-export const CanvasProvider: React.FC<CanvasProviderProps> = ({ children }) => {
-    const canvasRef = useRef<fabric.Canvas | null>(null);
-
-    return (
-        <CanvasContext.Provider value={{ canvasRef }}>
-            {children}
-        </CanvasContext.Provider>
-    );
+export const useCanvasRef = () => {
+  const context = useContext(CanvasContext);
+  if (context === undefined) {
+    throw new Error('useCanvasRef must be used within a CanvasProvider');
+  }
+  return context.canvas;
 };
+
 
 --------------------------------------------------------------------------------
 FILE: src\lib\collaboration\yjs.ts
 SIZE: 3072 bytes
-MODIFIED: 2025-12-28 03:06:45
+MODIFIED: 2025-12-29 05:21:08
 ================================================================================
 import * as Y from 'yjs'
 import { WebrtcProvider } from 'y-webrtc'
@@ -2229,12 +2708,718 @@ export function getCollaborationState(): CollaborationState | null {
 
 
 --------------------------------------------------------------------------------
+FILE: src\lib\performance-benchmark.ts
+SIZE: 13128 bytes
+MODIFIED: 2025-12-29 05:29:45
+================================================================================
+import { fabric } from 'fabric'
+
+interface BenchmarkResult {
+    testName: string
+    duration: number
+    memoryUsage?: number
+    objectCount?: number
+    fps?: number
+}
+
+interface BenchmarkSuite {
+    name: string
+    tests: BenchmarkTest[]
+}
+
+interface BenchmarkTest {
+    name: string
+    setup: () => void | Promise<void>
+    run: () => void | Promise<void>
+    cleanup: () => void | Promise<void>
+    iterations?: number
+}
+
+export class PerformanceBenchmark {
+    private static instance: PerformanceBenchmark
+    private canvas: fabric.Canvas | null = null
+    private results: BenchmarkResult[] = []
+
+    static getInstance(): PerformanceBenchmark {
+        if (!PerformanceBenchmark.instance) {
+            PerformanceBenchmark.instance = new PerformanceBenchmark()
+        }
+        return PerformanceBenchmark.instance
+    }
+
+    setCanvas(canvas: fabric.Canvas): void {
+        this.canvas = canvas
+    }
+
+    async runBenchmark(testName: string, testFn: () => void | Promise<void>): Promise<BenchmarkResult> {
+        const startTime = performance.now()
+        let memoryBefore = 0
+        let memoryAfter = 0
+
+        // Measure memory before (if available)
+        // Check for memory API availability
+        if ((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory) {
+            memoryBefore = (performance as unknown as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize
+        }
+
+        try {
+            await testFn()
+        } catch (error) {
+            console.error(`Benchmark ${testName} failed:`, error)
+        }
+
+        const duration = performance.now() - startTime
+
+        // Measure memory after
+        if ((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory) {
+            memoryAfter = (performance as unknown as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize
+        }
+
+        const result: BenchmarkResult = {
+            testName,
+            duration,
+            memoryUsage: memoryAfter - memoryBefore,
+            objectCount: this.canvas?.getObjects().length
+        }
+
+        this.results.push(result)
+        return result
+    }
+
+    async runSuite(suite: BenchmarkSuite): Promise<BenchmarkResult[]> {
+        console.log(`Running benchmark suite: ${suite.name}`)
+
+        const suiteResults: BenchmarkResult[] = []
+
+        for (const test of suite.tests) {
+            console.log(`Running test: ${test.name}`)
+
+            // Setup
+            await test.setup()
+
+            // Run test multiple times if specified
+            const iterations = test.iterations || 1
+            let totalDuration = 0
+
+            for (let i = 0; i < iterations; i++) {
+                const result = await this.runBenchmark(`${test.name}-${i + 1}`, test.run)
+                totalDuration += result.duration
+            }
+
+            // Cleanup
+            await test.cleanup()
+
+            // Calculate average
+            const avgDuration = totalDuration / iterations
+
+            const result: BenchmarkResult = {
+                testName: test.name,
+                duration: avgDuration,
+                objectCount: this.canvas?.getObjects().length
+            }
+
+            suiteResults.push(result)
+            console.log(`${test.name}: ${avgDuration.toFixed(2)}ms average`)
+        }
+
+        return suiteResults
+    }
+
+    getResults(): BenchmarkResult[] {
+        return [...this.results]
+    }
+
+    clearResults(): void {
+        this.results = []
+    }
+
+    generateReport(): string {
+        const results = this.getResults()
+        let report = '\n=== Performance Benchmark Report ===\n\n'
+
+        results.forEach(result => {
+            report += `${result.testName}:\n`
+            report += `  Duration: ${result.duration.toFixed(2)}ms\n`
+            if (result.memoryUsage) {
+                report += `  Memory Usage: ${(result.memoryUsage / 1024 / 1024).toFixed(2)}MB\n`
+            }
+            if (result.objectCount) {
+                report += `  Object Count: ${result.objectCount}\n`
+            }
+            report += '\n'
+        })
+
+        // Performance summary
+        const avgDuration = results.reduce((sum, r) => sum + r.duration, 0) / results.length
+        report += `Average Test Duration: ${avgDuration.toFixed(2)}ms\n`
+
+        return report
+    }
+
+    // Pre-defined benchmark suites
+    static createLayerBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Layer Performance Benchmark',
+            tests: [
+                {
+                    name: 'Add 100 layers',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 100 rectangles
+                        for (let i = 0; i < 100; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                },
+                {
+                    name: 'Select and modify 50 layers',
+                    setup: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 50 rectangles for testing
+                        for (let i = 0; i < 50; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+                    },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        const objects = canvas.getObjects()
+
+                        // Select and modify first 50 objects
+                        for (let i = 0; i < Math.min(50, objects.length); i++) {
+                            const obj = objects[i]
+                            canvas.setActiveObject(obj)
+
+                            // Modify properties
+                            obj.set({
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                angle: Math.random() * 360
+                            })
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+
+    static createRenderingBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Rendering Performance Benchmark',
+            tests: [
+                {
+                    name: 'Render 200 objects',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 200 objects
+                        for (let i = 0; i < 200; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 800,
+                                top: Math.random() * 600,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 20,
+                                height: 20
+                            })
+                            canvas.add(rect)
+                        }
+
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 5
+                },
+                {
+                    name: 'Pan viewport with 100 objects',
+                    setup: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Add 100 objects
+                        for (let i = 0; i < 100; i++) {
+                            const rect = new fabric.Rect({
+                                left: Math.random() * 2000, // Spread out
+                                top: Math.random() * 2000,
+                                fill: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                                width: 50,
+                                height: 50
+                            })
+                            canvas.add(rect)
+                        }
+                    },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Simulate panning
+                        for (let i = 0; i < 10; i++) {
+                            canvas.absolutePan({ x: i * 10, y: i * 10 })
+                            canvas.renderAll()
+                        }
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                        canvas.setViewportTransform([1, 0, 0, 1, 0, 0]) // Reset viewport
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+
+    static createMemoryBenchmarkSuite(): BenchmarkSuite {
+        return {
+            name: 'Memory Management Benchmark',
+            tests: [
+                {
+                    name: 'Image loading and caching',
+                    setup: () => { },
+                    run: async () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+
+                        // Load multiple images
+                        const imagePromises = []
+                        for (let i = 0; i < 10; i++) {
+                            const img = new Image()
+                            img.src = `https://picsum.photos/200/200?random=${i}`
+
+                            imagePromises.push(new Promise<void>((resolve) => {
+                                img.onload = () => {
+                                    const fabricImg = new fabric.Image(img, {
+                                        left: i * 50,
+                                        top: i * 50
+                                    })
+                                    canvas.add(fabricImg)
+                                    resolve()
+                                }
+                            }))
+                        }
+
+                        await Promise.all(imagePromises)
+                        canvas.renderAll()
+                    },
+                    cleanup: () => {
+                        if (!PerformanceBenchmark.getInstance().canvas) return
+                        const canvas = PerformanceBenchmark.getInstance().canvas!
+                        canvas.clear()
+                    },
+                    iterations: 3
+                }
+            ]
+        }
+    }
+}
+
+// Export singleton instance
+export const benchmark = PerformanceBenchmark.getInstance()
+
+--------------------------------------------------------------------------------
+FILE: src\lib\performance.ts
+SIZE: 10865 bytes
+MODIFIED: 2025-12-29 12:46:16
+================================================================================
+import { throttle } from './utils'
+import { fabric } from 'fabric'
+
+type PerfGlobal = typeof globalThis & { [key: string]: number };
+
+// Performance monitoring utilities
+export class PerformanceMonitor {
+    private static instance: PerformanceMonitor
+    private measurements: Map<string, number[]> = new Map()
+    private isEnabled: boolean = process.env.NODE_ENV === 'development'
+
+    static getInstance(): PerformanceMonitor {
+        if (!PerformanceMonitor.instance) {
+            PerformanceMonitor.instance = new PerformanceMonitor()
+        }
+        return PerformanceMonitor.instance
+    }
+
+    startTimer(label: string): void {
+        if (!this.isEnabled) return
+            ; (globalThis as PerfGlobal)[`__perf_${label}`] = performance.now()
+    }
+
+    endTimer(label: string): number {
+        if (!this.isEnabled) return 0
+        const startTime = (globalThis as PerfGlobal)[`__perf_${label}`]
+        if (!startTime) return 0
+
+        const duration = performance.now() - startTime
+        this.recordMeasurement(label, duration)
+        return duration
+    }
+
+    private recordMeasurement(label: string, duration: number): void {
+        if (!this.measurements.has(label)) {
+            this.measurements.set(label, [])
+        }
+        const measurements = this.measurements.get(label)!
+        measurements.push(duration)
+
+        // Keep only last 100 measurements
+        if (measurements.length > 100) {
+            measurements.shift()
+        }
+    }
+
+    getAverageTime(label: string): number {
+        const measurements = this.measurements.get(label)
+        if (!measurements || measurements.length === 0) return 0
+
+        return measurements.reduce((sum, time) => sum + time, 0) / measurements.length
+    }
+
+    getStats(): Record<string, { avg: number; min: number; max: number }> {
+        const stats: Record<string, { avg: number; min: number; max: number }> = {}
+
+        this.measurements.forEach((measurements, label) => {
+            const avg = this.getAverageTime(label)
+            const min = Math.min(...measurements)
+            const max = Math.max(...measurements)
+
+            stats[label] = { avg, min, max }
+        })
+
+        return stats
+    }
+
+    clear(): void {
+        this.measurements.clear()
+    }
+}
+
+// Extended Fabric Object interface for performance optimization
+interface PerformanceFabricObject extends fabric.Object {
+    id?: string
+    uuid?: string
+    optimizeCaching?: boolean
+    objectCaching?: boolean
+}
+
+// Canvas performance utilities
+export class CanvasPerformanceOptimizer {
+    private static instance: CanvasPerformanceOptimizer
+    private canvas: fabric.Canvas | null = null
+    private isOptimized: boolean = false
+    private objectCache: Map<string, fabric.Object> = new Map()
+    private visibleObjects: Set<string> = new Set()
+
+    static getInstance(): CanvasPerformanceOptimizer {
+        if (!CanvasPerformanceOptimizer.instance) {
+            CanvasPerformanceOptimizer.instance = new CanvasPerformanceOptimizer()
+        }
+        return CanvasPerformanceOptimizer.instance
+    }
+
+    setCanvas(canvas: fabric.Canvas): void {
+        this.canvas = canvas
+        this.setupOptimizations()
+    }
+
+    private setupOptimizations(): void {
+        if (!this.canvas || this.isOptimized) return
+
+        // Disable unnecessary features for performance
+        this.canvas.skipOffscreen = true
+        this.canvas.enableRetinaScaling = false
+        this.canvas.preserveObjectStacking = true
+
+        // Optimize rendering
+        this.canvas.renderOnAddRemove = false
+        this.canvas.selection = false
+
+        // Setup object culling
+        this.setupObjectCulling()
+
+        this.isOptimized = true
+    }
+
+    private setupObjectCulling(): void {
+        if (!this.canvas) return
+
+        // Throttle viewport change detection
+        const handleViewportChange = throttle(() => {
+            this.updateVisibleObjects()
+        }, 16) // ~60fps
+
+        this.canvas.on('viewport:changed', handleViewportChange)
+        this.canvas.on('object:added', handleViewportChange)
+        this.canvas.on('object:removed', handleViewportChange)
+    }
+
+    private updateVisibleObjects(): void {
+        if (!this.canvas) return
+
+        const viewport = this.canvas.viewportTransform
+        if (!viewport) return
+
+        const visibleObjects = new Set<string>()
+        const objects = this.canvas.getObjects()
+
+        for (const obj of objects) {
+            if (this.isObjectVisible(obj)) {
+                const id = (obj as PerformanceFabricObject).id || ''
+                visibleObjects.add(id)
+                this.objectCache.set(id, obj)
+            }
+        }
+
+        // Hide objects that are no longer visible
+        for (const [id, cachedObj] of this.objectCache) {
+            if (!visibleObjects.has(id)) {
+                if (this.canvas) {
+                    this.canvas.remove(cachedObj);
+                }
+                if (typeof (cachedObj as unknown as { dispose: () => void }).dispose === 'function') {
+                    (cachedObj as unknown as { dispose: () => void }).dispose();
+                }
+                this.objectCache.delete(id);
+            }
+        }
+
+        // Show objects that are now visible
+        for (const obj of objects) {
+            const id = (obj as PerformanceFabricObject).id || ''
+            if (visibleObjects.has(id) && !obj.visible) {
+                obj.visible = true
+            }
+        }
+
+        this.visibleObjects = visibleObjects
+    }
+
+    private isObjectVisible(obj: fabric.Object): boolean {
+        if (!this.canvas) return false
+
+        const viewport = this.canvas.viewportTransform
+        if (!viewport) return true
+
+        // Get object bounding box in canvas coordinates
+        const bbox = obj.getBoundingRect()
+
+        // Get viewport bounds
+        const viewportWidth = this.canvas.getWidth()
+        const viewportHeight = this.canvas.getHeight()
+
+        // Simple culling: check if object is outside viewport
+        const isOutsideLeft = bbox.left > viewportWidth
+        const isOutsideRight = bbox.left + bbox.width < 0
+        const isOutsideTop = bbox.top > viewportHeight
+        const isOutsideBottom = bbox.top + bbox.height < 0
+
+        return !(isOutsideLeft || isOutsideRight || isOutsideTop || isOutsideBottom)
+    }
+
+    optimizeImageLoading(): void {
+        if (!this.canvas) return
+
+        // Set image crossOrigin to anonymous for better caching
+        fabric.Image.prototype.crossOrigin = 'anonymous'
+
+        // Optimize image objects
+        this.canvas.getObjects('image').forEach((obj) => {
+            const imageObj = obj as fabric.Image & { optimizeCaching?: boolean; objectCaching?: boolean }
+            imageObj.optimizeCaching = true
+            imageObj.objectCaching = true
+        })
+    }
+
+    batchRender(objects: fabric.Object[]): void {
+        if (!this.canvas) return
+
+        this.canvas.discardActiveObject()
+        this.canvas.renderOnAddRemove = false
+
+        objects.forEach(obj => {
+            this.canvas?.add(obj)
+        })
+
+        this.canvas.renderOnAddRemove = true
+        this.canvas.requestRenderAll()
+    }
+
+    clearCache(): void {
+        this.objectCache.clear()
+        this.visibleObjects.clear()
+    }
+
+    destroy(): void {
+        if (this.canvas) {
+            this.canvas.off('viewport:changed')
+            this.canvas.off('object:added')
+            this.canvas.off('object:removed')
+        }
+        this.clearCache()
+        this.isOptimized = false
+    }
+}
+
+// Image loading optimization
+export class ImageLoader {
+    private static cache: Map<string, HTMLImageElement> = new Map()
+    private static loadingPromises: Map<string, Promise<HTMLImageElement>> = new Map()
+
+    static async loadImage(src: string): Promise<HTMLImageElement> {
+        // Return cached image if available
+        if (this.cache.has(src)) {
+            return this.cache.get(src)!
+        }
+
+        // Return existing promise if image is being loaded
+        if (this.loadingPromises.has(src)) {
+            return this.loadingPromises.get(src)!
+        }
+
+        // Create new loading promise
+        const promise = new Promise<HTMLImageElement>((resolve, reject) => {
+            const img = new Image()
+            img.crossOrigin = 'anonymous'
+
+            img.onload = () => {
+                this.cache.set(src, img)
+                this.loadingPromises.delete(src)
+                resolve(img)
+            }
+
+            img.onerror = () => {
+                this.loadingPromises.delete(src)
+                reject(new Error(`Failed to load image: ${src}`))
+            }
+
+            img.src = src
+        })
+
+        this.loadingPromises.set(src, promise)
+        return promise
+    }
+
+    static clearCache(): void {
+        this.cache.clear()
+        this.loadingPromises.clear()
+    }
+
+    static getCacheSize(): number {
+        return this.cache.size
+    }
+}
+
+// Memory management utilities
+export class MemoryManager {
+    private static instance: MemoryManager
+    private cleanupInterval: NodeJS.Timeout | null = null
+    private maxCacheSize: number = 50 // Maximum number of cached images
+
+    static getInstance(): MemoryManager {
+        if (!MemoryManager.instance) {
+            MemoryManager.instance = new MemoryManager()
+        }
+        return MemoryManager.instance
+    }
+
+    startCleanup(): void {
+        if (this.cleanupInterval) return
+
+        this.cleanupInterval = setInterval(() => {
+            this.performCleanup()
+        }, 30000) // Cleanup every 30 seconds
+    }
+
+    stopCleanup(): void {
+        if (this.cleanupInterval) {
+            clearInterval(this.cleanupInterval)
+            this.cleanupInterval = null
+        }
+    }
+
+    private performCleanup(): void {
+        const currentCacheSize = ImageLoader.getCacheSize()
+
+        if (currentCacheSize > this.maxCacheSize) {
+            // Clear oldest entries
+            ImageLoader.clearCache()
+        }
+
+        // Force garbage collection if available
+        if (globalThis.gc) {
+            try {
+                globalThis.gc()
+            } catch {
+                // GC might not be available in all environments
+            }
+        }
+    }
+
+    destroy(): void {
+        this.stopCleanup()
+        ImageLoader.clearCache()
+    }
+}
+
+// Export singleton instances
+export const performanceMonitor = PerformanceMonitor.getInstance()
+export const canvasOptimizer = CanvasPerformanceOptimizer.getInstance()
+export const memoryManager = MemoryManager.getInstance()
+
+--------------------------------------------------------------------------------
 FILE: src\lib\store\canvasStore.ts
-SIZE: 7900 bytes
-MODIFIED: 2025-12-28 02:16:47
+SIZE: 9629 bytes
+MODIFIED: 2025-12-29 14:59:19
 ================================================================================
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
+import { removeBackground } from '@imgly/background-removal'
 
 // Layer types for Fabric.js objects
 export type LayerType = 'rect' | 'circle' | 'line' | 'text' | 'path' | 'image'
@@ -2246,7 +3431,7 @@ export interface Layer {
   visible: boolean
   locked?: boolean
   opacity: number
-  // Optional properties for UI display (actual values stored in Fabric.js objects)
+  // Optional properties for UI display
   fill?: string
   stroke?: string
   strokeWidth?: number
@@ -2256,6 +3441,10 @@ export interface Layer {
   x?: number
   y?: number
   rotation?: number
+  src?: string // For image layers
+  text?: string // For text layers
+  fontSize?: number // For text layers
+  textAlign?: 'left' | 'center' | 'right' // For text layers
 }
 
 interface CanvasState {
@@ -2274,40 +3463,51 @@ interface CanvasState {
   layers: Layer[]
   selectedLayerId: string | null
 
-  // Drawing state
-  isDrawing: boolean
-  drawingStartPoint: { x: number; y: number } | null
-
   // History
   history: HistoryEntry[]
   historyIndex: number
 
+    
   // Actions
-  setCanvasSize: (size: { width: number; height: number }) => void
-  setCurrentTool: (tool: string) => void
-  setBrushSize: (size: number) => void
-  setBrushColor: (color: string) => void
-  setFillColor: (color: string) => void
-  setLayers: (layers: Layer[]) => void
-  addLayer: (layer: Layer) => void
-  updateLayer: (id: string, updates: Partial<Layer>) => void
-  deleteLayer: (id: string) => void
-  mergeDown: (topLayerId: string, bottomLayerId: string) => void
-  setSelectedLayerId: (id: string | null) => void
-  clearSelection: () => void
-  addHistory: (action: string, layer?: Layer) => void
-  undo: () => void
-  redo: () => void
-  startDrawing: (x: number, y: number) => void
-  updateDrawing: (x: number, y: number) => void
-  finishDrawing: () => void
+  exportCanvas: (format: 'png' | 'jpeg' | 'svg') => void;
+  setLayers: (layers: Layer[]) => void;
+  addLayer: (layer: Partial<Layer>) => void;
+  updateLayer: (id: string, updates: Partial<Layer>) => void;
+  deleteLayer: (id: string) => void;
+  duplicateLayer: (layerId: string) => void;
+  moveLayer: (fromIndex: number, toIndex: number) => void;
+  mergeDown: (topLayerId: string, bottomLayerId: string) => void;
+  setSelectedLayerId: (id: string | null) => void;
+  setCurrentTool: (tool: string) => void;
+  setBrushSize: (size: number) => void;
+  setBrushColor: (color: string) => void;
+  setFillColor: (color: string) => void;
+  clearSelection: () => void;
+  undo: () => void;
+  redo: () => void;
+  removeLayerBackground: (layerId: string) => Promise<void>
+  addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => void
 }
 
 interface HistoryEntry {
-  action: string
-  layer?: Layer
+  action: 'add' | 'remove' | 'modify' | 'reorder'
+  layerBefore?: Layer | Layer[]
+  layerAfter?: Layer | Layer[]
   timestamp: Date
 }
+
+// Helper to generate a unique name
+const generateLayerName = (baseName: string, layers: Layer[]) => {
+    const existingNames = new Set(layers.map(l => l.name));
+    let counter = (baseName.match(/\d+$/)?.[0] || 1) as number;
+    let name = `${baseName} ${counter}`;
+    while (existingNames.has(name)) {
+      counter++;
+      name = `${baseName.replace(/\s\d+$/, '')} ${counter}`;
+    }
+    return name;
+};
+
 
 export const useCanvasStore = create<CanvasState>()(
   subscribeWithSelector((set, get) => ({
@@ -2321,197 +3521,204 @@ export const useCanvasStore = create<CanvasState>()(
     fillColor: 'transparent',
     layers: [],
     selectedLayerId: null,
-    isDrawing: false,
-    drawingStartPoint: null,
     history: [],
     historyIndex: -1,
 
-    // Actions
-    setCanvasSize: (size) => set((state) => ({ ...state, ...size })),
-
-    setCurrentTool: (tool) => set((state) => ({ ...state, currentTool: tool })),
-
-    setBrushSize: (size) => set((state) => ({ ...state, brushSize: size })),
-
-    setBrushColor: (color) => set((state) => ({ ...state, brushColor: color })),
-
-    setFillColor: (color) => set((state) => ({ ...state, fillColor: color })),
-
-    setLayers: (layers) => set((state) => ({ ...state, layers })),
-
-    addLayer: (layer) => {
+    // Internal helper for history
+    addHistory: (entry: Omit<HistoryEntry, 'timestamp'>) => {
       const state = get()
-      const newLayers = [...state.layers, layer]
-      set((state) => ({ ...state, layers: newLayers }))
-      state.addHistory('add', layer)
+      const newHistory = state.history.slice(0, state.historyIndex + 1)
+      newHistory.push({ ...entry, timestamp: new Date() })
+      set({ history: newHistory, historyIndex: newHistory.length - 1 })
+    },
+
+    // Actions
+    exportCanvas: () => {
+      // This will be implemented in the CanvasBoard component
+      // as it needs access to the Fabric.js canvas instance.
+      console.warn('exportCanvas is not implemented yet. It should be triggered on the component level.');
+    },
+    setLayers: (layers) => set({ layers }),
+
+    addLayer: (layerData) => {
+      const { layers } = get();
+      const newLayer: Layer = {
+        id: Math.random().toString(36).substr(2, 9),
+        name: layerData.name || generateLayerName('Layer', layers),
+        type: 'rect',
+        visible: true,
+        opacity: 1,
+        x: 50,
+        y: 50,
+        width: 100,
+        height: 100,
+        fill: '#cccccc',
+        ...layerData,
+      }
+      set(state => ({ layers: [...state.layers, newLayer] }))
+      get().addHistory({ action: 'add', layerAfter: newLayer })
+      set({ selectedLayerId: newLayer.id });
     },
 
     updateLayer: (id, updates) => {
-      const state = get()
-      const newLayers = state.layers.map(layer =>
-        layer.id === id ? { ...layer, ...updates } : layer
-      ) as Layer[]
-      set((state) => ({ ...state, layers: newLayers }))
-      state.addHistory('modify', state.layers.find(l => l.id === id))
+      const layerBefore = get().layers.find(l => l.id === id)
+      if (!layerBefore) return
+
+      const layerAfter = { ...layerBefore, ...updates }
+      set(state => ({
+        layers: state.layers.map(l => l.id === id ? layerAfter : l)
+      }))
+
+      get().addHistory({ action: 'modify', layerBefore, layerAfter })
     },
 
     deleteLayer: (id) => {
-      const state = get()
-      const layerToDelete = state.layers.find(l => l.id === id)
-      const newLayers = state.layers.filter(layer => layer.id !== id)
-      set((state) => ({ ...state, layers: newLayers }))
-      if (layerToDelete) {
-        state.addHistory('remove', layerToDelete)
-      }
+      const layerBefore = get().layers.find(l => l.id === id)
+      if (!layerBefore) return
+
+      set(state => ({
+        layers: state.layers.filter(layer => layer.id !== id),
+        selectedLayerId: get().selectedLayerId === id ? null : get().selectedLayerId
+      }))
+      get().addHistory({ action: 'remove', layerBefore })
+    },
+    
+    duplicateLayer: (layerId) => {
+        const { layers, addLayer } = get();
+        const originalLayer = layers.find(l => l.id === layerId);
+        if (!originalLayer) return;
+
+        const newLayerData = {
+            ...originalLayer,
+            id: undefined, // addLayer will create a new one
+            name: generateLayerName(`${originalLayer.name} Copy`, layers),
+            x: (originalLayer.x || 0) + 10,
+            y: (originalLayer.y || 0) + 10,
+        };
+        addLayer(newLayerData);
+    },
+
+    moveLayer: (fromIndex: number, toIndex: number) => {
+        set(state => {
+            const newLayers = [...state.layers];
+            const [movedLayer] = newLayers.splice(fromIndex, 1);
+            newLayers.splice(toIndex, 0, movedLayer);
+            return { layers: newLayers };
+        });
+        // Note: Adding history for reordering can be complex; skipping for now.
     },
 
     mergeDown: (topLayerId, bottomLayerId) => {
-      const state = get()
-      const topIndex = state.layers.findIndex(l => l.id === topLayerId)
-      const bottomIndex = state.layers.findIndex(l => l.id === bottomLayerId)
+        set(state => {
+            const topLayer = state.layers.find(l => l.id === topLayerId);
+            const bottomLayer = state.layers.find(l => l.id === bottomLayerId);
 
-      if (topIndex === -1 || bottomIndex === -1 || topIndex !== bottomIndex + 1) return
+            if (!topLayer || !bottomLayer) {
+                console.error("Could not find layers for merging.", { topLayerId, bottomLayerId });
+                return state;
+            }
 
-      const topLayer = state.layers[topIndex]
-      const bottomLayer = state.layers[bottomIndex]
+            const newLayers = state.layers
+                .map(l => {
+                    if (l.id === bottomLayerId) {
+                        // Merge specified properties from top layer into bottom layer
+                        return {
+                            ...l,
+                            type: topLayer.type,
+                            fill: topLayer.fill,
+                            stroke: topLayer.stroke,
+                        };
+                    }
+                    return l;
+                })
+                .filter(l => l.id !== topLayerId); // Remove top layer
 
-      // Create merged layer
-      const mergedLayer: Layer = {
-        ...bottomLayer,
-        id: bottomLayer.id,
-        name: `Merged: ${topLayer.name} & ${bottomLayer.name}`,
-      }
+            console.log(`Merged layer ${topLayerId} into ${bottomLayerId}.`);
 
-      // Remove top layer, keep bottom as merged
-      const newLayers = [...state.layers]
-      newLayers.splice(topIndex, 1) // Remove top layer
-      newLayers[bottomIndex] = mergedLayer // Update bottom layer
-
-      set((state) => ({ ...state, layers: newLayers, selectedLayerId: mergedLayer.id }))
-      state.addHistory('merge', mergedLayer)
+            return { layers: newLayers, selectedLayerId: bottomLayerId };
+        });
     },
 
-    setSelectedLayerId: (id) => set((state) => ({ ...state, selectedLayerId: id })),
+    setSelectedLayerId: (id) => set({ selectedLayerId: id }),
 
-    clearSelection: () => set((state) => ({ ...state, selectedLayerId: null })),
+    setCurrentTool: (tool) => set({ currentTool: tool }),
 
-    addHistory: (action, layer) => {
-      const state = get()
-      const newEntry: HistoryEntry = {
-        action,
-        layer,
-        timestamp: new Date()
-      }
+    setBrushSize: (size) => set({ brushSize: size }),
 
-      // Remove future history if we're not at the end
-      const newHistory = state.history.slice(0, state.historyIndex + 1)
-      newHistory.push(newEntry)
+    setBrushColor: (color) => set({ brushColor: color }),
 
-      set((state) => ({
-        ...state,
-        history: newHistory,
-        historyIndex: newHistory.length - 1
-      }))
-    },
+    setFillColor: (color) => set({ fillColor: color }),
 
+    clearSelection: () => set({ selectedLayerId: null }),
+    
     undo: () => {
-      const state = get()
-      if (state.historyIndex >= 0) {
-        const entry = state.history[state.historyIndex]
+      const { history, historyIndex, layers } = get()
+      if (historyIndex < 0) return
 
-        // Implement undo logic based on action type
-        switch (entry.action) {
-          case 'add':
-            if (entry.layer) {
-              state.deleteLayer(entry.layer.id)
-            }
-            break
-          case 'modify':
-            // Restore previous state (would need to store previous state)
-            break
-          case 'remove':
-            if (entry.layer) {
-              state.addLayer(entry.layer)
-            }
-            break
-        }
-
-        set((state) => ({
-          ...state,
-          historyIndex: state.historyIndex - 1
-        }))
+      const entry = history[historyIndex]
+      
+      switch (entry.action) {
+        case 'add':
+          set({ layers: layers.filter(l => l.id !== (entry.layerAfter as Layer)!.id) })
+          break;
+        case 'remove':
+          set({ layers: [...layers, entry.layerBefore as Layer] })
+          break;
+        case 'modify':
+          set({ layers: layers.map(l => l.id === (entry.layerBefore as Layer)!.id ? (entry.layerBefore as Layer) : l) })
+          break;
       }
+      
+      set({ historyIndex: historyIndex - 1 })
     },
 
     redo: () => {
-      const state = get()
-      if (state.historyIndex < state.history.length - 1) {
-        const entry = state.history[state.historyIndex + 1]
-
-        // Implement redo logic based on action type
-        switch (entry.action) {
-          case 'add':
-            if (entry.layer) {
-              state.addLayer(entry.layer)
-            }
-            break
-          case 'modify':
-            // Restore modified state
-            break
-          case 'remove':
-            if (entry.layer) {
-              state.deleteLayer(entry.layer.id)
-            }
-            break
-        }
-
-        set((state) => ({
-          ...state,
-          historyIndex: state.historyIndex + 1
-        }))
+      const { history, historyIndex, layers } = get()
+      if (historyIndex >= history.length - 1) return
+      
+      const newHistoryIndex = historyIndex + 1;
+      const entry = history[newHistoryIndex]
+      
+      switch (entry.action) {
+        case 'add':
+          set({ layers: [...layers, entry.layerAfter as Layer] })
+          break;
+        case 'remove':
+           set({ layers: layers.filter(l => l.id !== (entry.layerBefore as Layer)!.id) })
+          break;
+        case 'modify':
+          set({ layers: layers.map(l => l.id === (entry.layerAfter as Layer)!.id ? (entry.layerAfter as Layer) : l) })
+          break;
       }
+      
+      set({ historyIndex: newHistoryIndex })
     },
 
-    startDrawing: (x, y) => set((state) => ({
-      ...state,
-      isDrawing: true,
-      drawingStartPoint: { x, y }
-    })),
+    removeLayerBackground: async (layerId: string) => {
+      const { layers, updateLayer } = get()
+      const layer = layers.find(l => l.id === layerId)
 
-    updateDrawing: (x, y) => {
-      const state = get()
-      if (!state.isDrawing || !state.drawingStartPoint) return
+      if (!layer || layer.type !== 'image' || !layer.src) {
+        console.error("Background removal requires an image layer with a src.");
+        return;
+      }
 
-      const { drawingStartPoint } = state
-      const width = x - drawingStartPoint.x
-      const height = y - drawingStartPoint.y
-
-      // Update the last layer if it's being drawn
-      if (state.layers.length > 0) {
-        const lastLayer = state.layers[state.layers.length - 1]
-        if (lastLayer.type === 'rect') {
-          state.updateLayer(lastLayer.id, {
-            width: Math.abs(width),
-            height: Math.abs(height),
-            x: width > 0 ? drawingStartPoint.x : x,
-            y: height > 0 ? drawingStartPoint.y : y
-          })
-        }
+      try {
+        const blob = await (await fetch(layer.src)).blob()
+        const resultBlob = await removeBackground(blob)
+        const newSrc = URL.createObjectURL(resultBlob)
+        updateLayer(layerId, { src: newSrc })
+      } catch (error) {
+        console.error("Failed to remove background:", error)
       }
     },
-
-    finishDrawing: () => set((state) => ({
-      ...state,
-      isDrawing: false,
-      drawingStartPoint: null
-    }))
   }))
 )
 
 --------------------------------------------------------------------------------
 FILE: src\lib\store\collaborationStore.ts
-SIZE: 2604 bytes
-MODIFIED: 2025-12-27 22:37:08
+SIZE: 2568 bytes
+MODIFIED: 2025-12-29 05:21:15
 ================================================================================
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
@@ -2528,7 +3735,7 @@ interface CollaborationState {
   roomId: string | null
   collaborators: Collaborator[]
   currentUser: Collaborator | null
-  
+
   // Actions
   startCollaboration: (roomId: string) => void
   stopCollaboration: () => void
@@ -2540,12 +3747,12 @@ interface CollaborationState {
 }
 
 export const useCollaborationStore = create<CollaborationState>()(
-  subscribeWithSelector((set, get) => ({
+  subscribeWithSelector((set) => ({
     isCollaborating: false,
     roomId: null,
     collaborators: [],
     currentUser: null,
-    
+
     startCollaboration: (roomId) => {
       set((state) => ({
         ...state,
@@ -2559,7 +3766,7 @@ export const useCollaborationStore = create<CollaborationState>()(
         }
       }))
     },
-    
+
     stopCollaboration: () => {
       set((state) => ({
         ...state,
@@ -2569,39 +3776,39 @@ export const useCollaborationStore = create<CollaborationState>()(
         currentUser: null
       }))
     },
-    
+
     setCollaborators: (collaborators) => {
       set((state) => ({
         ...state,
         collaborators
       }))
     },
-    
+
     updateCurrentUser: (updates) => {
       set((state) => ({
         ...state,
         currentUser: state.currentUser ? { ...state.currentUser, ...updates } : null
       }))
     },
-    
+
     addCollaborator: (collaborator) => {
       set((state) => ({
         ...state,
         collaborators: [...state.collaborators, collaborator]
       }))
     },
-    
+
     removeCollaborator: (collaboratorId) => {
       set((state) => ({
         ...state,
         collaborators: state.collaborators.filter(c => c.id !== collaboratorId)
       }))
     },
-    
+
     updateCollaboratorCursor: (collaboratorId, cursor) => {
       set((state) => ({
         ...state,
-        collaborators: state.collaborators.map(c => 
+        collaborators: state.collaborators.map(c =>
           c.id === collaboratorId ? { ...c, cursor } : c
         )
       }))
@@ -2612,7 +3819,7 @@ export const useCollaborationStore = create<CollaborationState>()(
 --------------------------------------------------------------------------------
 FILE: src\lib\store\workspaceStore.ts
 SIZE: 3405 bytes
-MODIFIED: 2025-12-27 22:37:08
+MODIFIED: 2025-12-29 05:21:15
 ================================================================================
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
@@ -2753,8 +3960,8 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
 --------------------------------------------------------------------------------
 FILE: src\lib\utils.ts
-SIZE: 3112 bytes
-MODIFIED: 2025-12-27 22:37:08
+SIZE: 3120 bytes
+MODIFIED: 2025-12-29 05:21:21
 ================================================================================
 import { type ClassValue, clsx } from "clsx"
 
@@ -2766,29 +3973,29 @@ export function generateId(): string {
   return Math.random().toString(36).substr(2, 9)
 }
 
-export function debounce<T extends (...args: any[]) => any>(
+export function debounce<T extends (...args: Parameters<T>) => ReturnType<T>>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null
-  
+
   return (...args: Parameters<T>) => {
     if (timeout) {
       clearTimeout(timeout)
     }
-    
+
     timeout = setTimeout(() => {
       func(...args)
     }, wait)
   }
 }
 
-export function throttle<T extends (...args: any[]) => any>(
+export function throttle<T extends (...args: Parameters<T>) => ReturnType<T>>(
   func: T,
   limit: number
 ): (...args: Parameters<T>) => void {
   let inThrottle: boolean
-  
+
   return (...args: Parameters<T>) => {
     if (!inThrottle) {
       func(...args)
@@ -2812,11 +4019,11 @@ export function distance(x1: number, y1: number, x2: number, y2: number): number
 
 export function formatFileSize(bytes: number): string {
   if (bytes === 0) return '0 Bytes'
-  
+
   const k = 1024
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
-  
+
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 
@@ -2824,7 +4031,7 @@ export function isValidUrl(string: string): boolean {
   try {
     new URL(string)
     return true
-  } catch (_) {
+  } catch {
     return false
   }
 }
@@ -2834,10 +4041,10 @@ export function getContrastColor(hexColor: string): string {
   const r = parseInt(hexColor.substr(1, 2), 16)
   const g = parseInt(hexColor.substr(3, 2), 16)
   const b = parseInt(hexColor.substr(5, 2), 16)
-  
+
   // Calculate luminance
   const luminance = 0.299 * r + 0.587 * g + 0.114 * b
-  
+
   // Return black or white based on luminance
   return luminance > 128 ? '#000000' : '#ffffff'
 }
@@ -2858,15 +4065,15 @@ export function deepClone<T>(obj: T): T {
   if (obj === null || typeof obj !== 'object') {
     return obj
   }
-  
+
   if (obj instanceof Date) {
     return new Date(obj.getTime()) as T
   }
-  
+
   if (obj instanceof Array) {
     return obj.map(item => deepClone(item)) as T
   }
-  
+
   if (typeof obj === 'object') {
     const clonedObj = {} as T
     for (const key in obj) {
@@ -2876,14 +4083,14 @@ export function deepClone<T>(obj: T): T {
     }
     return clonedObj
   }
-  
+
   return obj
 }
 
 --------------------------------------------------------------------------------
 FILE: tailwind.config.ts
-SIZE: 2033 bytes
-MODIFIED: 2025-12-28 03:32:51
+SIZE: 2075 bytes
+MODIFIED: 2025-12-29 10:40:54
 ================================================================================
 import type { Config } from "tailwindcss";
 
@@ -2897,6 +4104,7 @@ const config: Config = {
     theme: {
         extend: {
             colors: {
+                "focus-ring": "#C28E5A",
                 background: "hsl(var(--background))",
                 foreground: "hsl(var(--foreground))",
                 card: {

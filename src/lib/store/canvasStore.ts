@@ -3,7 +3,7 @@ import { subscribeWithSelector } from 'zustand/middleware'
 import { removeBackground } from '@imgly/background-removal'
 
 // Layer types for Fabric.js objects
-export type LayerType = 'rect' | 'circle' | 'line' | 'text' | 'path' | 'image'
+export type LayerType = 'rect' | 'circle' | 'line' | 'text' | 'path' | 'image' | 'eraser'
 
 export interface Layer {
   id: string
@@ -25,7 +25,22 @@ export interface Layer {
   src?: string // For image layers
   text?: string // For text layers
   fontSize?: number // For text layers
+  fontFamily?: string // For text layers
   textAlign?: 'left' | 'center' | 'right' // For text layers
+  lineHeight?: number // For text layers
+  fontWeight?: 'normal' | 'bold' | 'lighter' // For text layers
+  fontStyle?: 'normal' | 'italic' // For text layers
+  textDecoration?: 'none' | 'underline' | 'line-through' // For text layers
+  blendMode?: 'normal' | 'multiply' | 'screen' | 'overlay' | 'darken' | 'lighten' // For all layers
+  effects?: Effect[] // For all layers
+  mask?: Layer // For layer masking
+}
+
+export interface Effect {
+  id: string
+  type: 'blur' | 'shadow' | 'glow' | 'grayscale' | 'sepia'
+  enabled: boolean
+  options: Record<string, any>
 }
 
 interface CanvasState {
@@ -48,7 +63,7 @@ interface CanvasState {
   history: HistoryEntry[]
   historyIndex: number
 
-    
+
   // Actions
   exportCanvas: (format: 'png' | 'jpeg' | 'svg') => void;
   setLayers: (layers: Layer[]) => void;
@@ -168,7 +183,7 @@ export const useCanvasStore = create<CanvasState>()(
       }))
       get().addHistory({ action: 'remove', layerBefore })
     },
-    
+
     duplicateLayer: (layerId) => {
         const { layers, addLayer } = get();
         const originalLayer = layers.find(l => l.id === layerId);
@@ -236,13 +251,13 @@ export const useCanvasStore = create<CanvasState>()(
     setFillColor: (color) => set({ fillColor: color }),
 
     clearSelection: () => set({ selectedLayerId: null }),
-    
+
     undo: () => {
       const { history, historyIndex, layers } = get()
       if (historyIndex < 0) return
 
       const entry = history[historyIndex]
-      
+
       switch (entry.action) {
         case 'add':
           set({ layers: layers.filter(l => l.id !== (entry.layerAfter as Layer)!.id) })
@@ -254,17 +269,17 @@ export const useCanvasStore = create<CanvasState>()(
           set({ layers: layers.map(l => l.id === (entry.layerBefore as Layer)!.id ? (entry.layerBefore as Layer) : l) })
           break;
       }
-      
+
       set({ historyIndex: historyIndex - 1 })
     },
 
     redo: () => {
       const { history, historyIndex, layers } = get()
       if (historyIndex >= history.length - 1) return
-      
+
       const newHistoryIndex = historyIndex + 1;
       const entry = history[newHistoryIndex]
-      
+
       switch (entry.action) {
         case 'add':
           set({ layers: [...layers, entry.layerAfter as Layer] })
@@ -276,7 +291,7 @@ export const useCanvasStore = create<CanvasState>()(
           set({ layers: layers.map(l => l.id === (entry.layerAfter as Layer)!.id ? (entry.layerAfter as Layer) : l) })
           break;
       }
-      
+
       set({ historyIndex: newHistoryIndex })
     },
 

@@ -1,19 +1,19 @@
 ================================================================================
 FILE CONVERSION SUMMARY REPORT
 ================================================================================
-Generated: 2025-12-28 03:48:12
+Generated: 2025-12-29 21:26:54
 Source folder: .
 Output file: consolidated_output.txt
 Excluded directories: node_modules, codeReview, .git, .clinerules, .txt, .md, .py, .next
 
 STATISTICS:
 ----------------------------------------
-Total files scanned: 38
-Files converted: 23
-Files skipped: 15
+Total files scanned: 60
+Files converted: 31
+Files skipped: 29
 Errors: 0
-Total characters: 86357
-Total lines: 2838
+Total characters: 127786
+Total lines: 3967
 
 SKIPPED FILES:
 ----------------------------------------
@@ -21,19 +21,33 @@ package-lock.json
 yarn.lock
 .DS_Store
 .gitignore
+ai_logic_review\css_logic_group.txt
+ai_logic_review\html_logic_group.txt
+ai_logic_review\js_logic_group.txt
+ai_logic_review\json_logic_group.txt
+ai_logic_review\md_logic_group.txt
+ai_logic_review\py_logic_group.txt
+ai_logic_review\ts_logic_group.txt
+ai_logic_review\yml_logic_group.txt
 bun.lock
+cleanup.ps1
 code-review.py
+code-reviewer.py
 consolidated_output.txt
 CONTEXT.md
 CONTRIBUTING.md
 conversion_summary.txt
 eslint.config.mjs
 IMPLEMENTATION_PLAN.md
+npm.ps1
 package-lock.json
+paintcanva.code-workspace
+PERFORMANCE_OPTIMIZATION_SUMMARY.md
 postcss.config.mjs
 README.md
 SETUP.md
 src\app\favicon.ico
+temp\commit_message.txt
 tsconfig.tsbuildinfo
 
 ================================================================================
