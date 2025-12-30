@@ -123,8 +123,13 @@ export const useCanvasStore = create<CanvasState>()(
 
     addLayer: (layerData) => {
       const { layers } = get();
+      let newId = '';
+      do {
+        newId = Math.random().toString(36).substr(2, 9);
+      } while (layers.some(l => l.id === newId));
+
       const newLayer: Layer = {
-        id: Math.random().toString(36).substr(2, 9),
+        id: newId,
         name: layerData.name || generateLayerName('Layer', layers),
         type: 'rect',
         visible: true,
