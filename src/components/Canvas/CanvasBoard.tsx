@@ -21,6 +21,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
   const containerRef = useRef<HTMLDivElement>(null)
   // const fabricCanvasInstanceRef = useRef<fabric.Canvas | null>(null); // Removed, now using fabricCanvasRef
   const [drawingCanvas, setDrawingCanvas] = useState<fabric.Canvas | null>(null) // Use fabric.Canvas type
+  const drawingCanvasInstanceRef = useRef<fabric.Canvas | null>(null); // New ref for the drawing canvas instance
 
   // -- STORE CONNECTIONS --
   const {
@@ -88,14 +89,16 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     // -> History Sync
     canvas.on('object:modified', () => addHistory({ action: 'modify' }))
     canvas.on('path:created', () => {
-      if (currentTool === 'brush' && drawingCanvas && fabricCanvasRef.current) { 
+      if (currentTool === 'brush' && drawingCanvasInstanceRef.current && fabricCanvasRef.current) {
         // Flatten the drawing canvas into an image and add it to the main canvas
-        const dataURL = drawingCanvas.toDataURL(); 
-        fabric.Image.fromURL(dataURL, (img: fabric.Image) => { 
-          if (fabricCanvasRef.current) { 
-            fabricCanvasRef.current.add(img); 
+        const dataURL = drawingCanvasInstanceRef.current.toDataURL();
+        fabric.Image.fromURL(dataURL, (img: fabric.Image) => {
+          if (fabricCanvasRef.current) {
+            fabricCanvasRef.current.add(img);
           }
-          drawingCanvas.clear(); 
+          if (drawingCanvasInstanceRef.current) { // Added null check
+            drawingCanvasInstanceRef.current.clear();
+          }
         });
       }
       addHistory({ action: 'add' })
@@ -190,7 +193,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
         }
       }
     })
-  }, [addHistory, currentTool, fillColor, brushColor, drawingCanvas, fabricCanvasRef]);
+  }, [addHistory, currentTool, fillColor, brushColor, fabricCanvasRef]);
 
   // 1. Initialize Canvas
   useEffect(() => {
@@ -217,6 +220,8 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
 
     fabricCanvasRef.current = canvas; // Store fabric.Canvas instance
     setDrawingCanvas(dCanvas);
+    drawingCanvasInstanceRef.current = dCanvas; // Set the ref for the drawing canvas
+
 
     // Initialize Collaboration (YJS)
     if (isCollaborating) {
@@ -240,15 +245,15 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
   
   // 2. Sync Tools & Properties (The "Wiring")
   useEffect(() => {
-    if (!fabricCanvasRef.current || !drawingCanvas) return // No fabric dependency here, as it's globally imported
+    if (!fabricCanvasRef.current || !drawingCanvasInstanceRef.current) return // No fabric dependency here, as it's globally imported
 
     if (currentTool === 'brush') {
-      drawingCanvas.isDrawingMode = true;
-      drawingCanvas.freeDrawingBrush = new fabric.PencilBrush(drawingCanvas)
-      drawingCanvas.freeDrawingBrush.width = brushSize
-      drawingCanvas.freeDrawingBrush.color = brushColor
+      drawingCanvasInstanceRef.current.isDrawingMode = true;
+      drawingCanvasInstanceRef.current.freeDrawingBrush = new fabric.PencilBrush(drawingCanvasInstanceRef.current)
+      drawingCanvasInstanceRef.current.freeDrawingBrush.width = brushSize
+      drawingCanvasInstanceRef.current.freeDrawingBrush.color = brushColor
     } else {
-      drawingCanvas.isDrawingMode = false;
+      drawingCanvasInstanceRef.current.isDrawingMode = false;
     }
 
     // Reset standard modes
@@ -278,7 +283,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
 
       fabricCanvasRef.current.requestRenderAll() 
     }
-  }, [drawingCanvas, currentTool, brushSize, brushColor, fabricCanvasRef])
+  }, [currentTool, brushSize, brushColor, fabricCanvasRef, drawingCanvasInstanceRef])
   
   return (
     <div 
