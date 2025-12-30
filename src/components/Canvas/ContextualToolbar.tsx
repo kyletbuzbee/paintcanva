@@ -1,6 +1,5 @@
 import React from 'react';
 import { useCanvasStore } from '@/lib/store/canvasStore';
-import { HexColorPicker } from 'react-colorful';
 import { AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
 import { Button } from '../UI/Button';
 
@@ -12,7 +11,6 @@ export const ContextualToolbar: React.FC = () => {
     brushSize,
     brushColor,
     setBrushSize,
-    setBrushColor,
     updateLayer,
   } = useCanvasStore();
 

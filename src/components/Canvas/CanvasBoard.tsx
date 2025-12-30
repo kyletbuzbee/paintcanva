@@ -66,7 +66,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
     link.download = filename;
     document.body.appendChild(link);
     document.body.removeChild(link);
-  }, [fabricCanvasRef.current]); // Depend on fabricCanvasRef.current
+  }, [fabricCanvasRef]);
   
   // -- INTERNAL STATE REFS --
   // We use refs for drawing state to avoid re-renders during mouse movements
@@ -190,7 +190,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
         }
       }
     })
-  }, [addHistory, currentTool, fillColor, brushColor, drawingCanvas, fabricCanvasRef.current]); // Depend on fabricCanvasRef.current
+  }, [addHistory, currentTool, fillColor, brushColor, drawingCanvas, fabricCanvasRef]);
 
   // 1. Initialize Canvas
   useEffect(() => {
@@ -230,13 +230,13 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
       canvas.dispose();
       dCanvas.dispose();
     };
-  }, [width, height, isCollaborating, setupCanvasEvents]); // No fabric dependency here, as it's globally imported
+  }, [width, height, isCollaborating, setupCanvasEvents, fabricCanvasRef]); // No fabric dependency here, as it's globally imported
 
   useEffect(() => {
     if (fabricCanvasRef.current) { // Depend on fabricCanvasRef.current
       useCanvasStore.setState({ exportCanvas });
     }
-  }, [fabricCanvasRef.current, exportCanvas]); // Depend on fabricCanvasRef.current
+  }, [exportCanvas, fabricCanvasRef]);
   
   // 2. Sync Tools & Properties (The "Wiring")
   useEffect(() => {
@@ -278,7 +278,7 @@ export default function CanvasBoard({ width = 800, height = 600 }: CanvasBoardPr
 
       fabricCanvasRef.current.requestRenderAll() 
     }
-  }, [fabricCanvasRef.current, drawingCanvas, currentTool, brushSize, brushColor]) // No fabric dependency here, as it's globally imported
+  }, [drawingCanvas, currentTool, brushSize, brushColor, fabricCanvasRef])
   
   return (
     <div 
